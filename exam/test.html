@@ -1,1 +1,68 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Biology Examination | Anowar Creation</title><link rel="stylesheet" href="../assets/exam/style.css"><link rel="icon" type="image/png" href="../assets/exam/anowar-creation-logo.png"></head><body><div class="wrap"><header class="topbar"><img class="brand" src="../assets/exam/anowar-creation-logo.png" alt="Anowar Creation"><span class="pill">Biology Examination</span></header><div id="examApp" class="exam-shell"><main class="exam-main"><div class="exambar"><div><div id="questionCount" class="qmeta">Question 1 of 30</div><div id="chapterName" class="muted small"></div></div><div id="timer" class="timer">30:00</div></div><div id="questionText" class="question"></div><div id="options"></div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:22px"><button id="prevQ" class="secondary">← Previous</button><button id="nextQ">Save &amp; Next →</button></div></main><aside class="exam-side"><h3 style="margin-top:0">Question palette</h3><div class="muted small">Answered: <b id="answeredCount">0</b> / 30</div><div class="sidelegend"><span><i class="dot green"></i>Answered</span><span><i class="dot blue"></i>Current</span></div><div id="qnav" class="qnav"></div><button id="flagBtn" class="ghost" style="width:100%;margin-top:15px">Mark for review</button><button id="submitExam" class="danger" style="width:100%;margin-top:10px">Submit exam</button><p class="small muted">Do not refresh or close the page during the examination.</p></aside></div><footer class="footer">Anowar Creation · Your answers are being handled for this examination.</footer></div><script src="../assets/exam/questions.js"></script><script src="../assets/exam/app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Proctored Examination — Anowar Creation v9.0</title>
+  <link rel="stylesheet" href="../assets/exam/portal-v9.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div id="admin-live-warning-banner" class="warning-banner-alert hidden">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+      <div>
+        <strong style="font-size:0.95rem;display:block;">INVIGILATOR WARNING (<span id="warning-strike-count">1</span>/3)</strong>
+        <p id="admin-warning-message-text" style="margin:4px 0 0;font-size:0.88rem;"></p>
+      </div>
+      <button class="btn btn-sm" type="button" onclick="document.getElementById('admin-live-warning-banner').classList.add('hidden')">Acknowledge</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header class="navbar">
+      <div class="brand"><span id="exam-title-label">Anowar Creation Exam</span><span class="badge" id="cand-badge">Practice Mode</span></div>
+      <div class="nav-actions">
+        <button class="btn btn-sm" type="button" id="fullscreen-btn">Fullscreen Guard</button>
+        <span class="timer-badge" id="exam-timer">20:00</span>
+        <button class="btn" type="button" onclick="toggleAcTheme()">Theme</button>
+        <button class="btn btn-primary" type="button" id="submit-exam-btn">Submit Exam</button>
+      </div>
+    </header>
+
+    <div class="exam-layout" id="exam-workspace">
+      <main class="panel-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+          <span id="q-counter" style="font-weight:800;color:var(--primary);">Question 1</span>
+          <span id="tab-warning" style="color:var(--danger);font-size:0.85rem;font-weight:700;"></span>
+        </div>
+        <h3 id="q-text" style="margin:12px 0;">Loading...</h3>
+        <div id="q-options"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;">
+          <button class="btn" type="button" id="prev-btn">Previous</button>
+          <button class="btn" type="button" id="review-btn">Mark for Review</button>
+          <button class="btn" type="button" id="clear-btn">Clear</button>
+          <button class="btn btn-primary" type="button" id="next-btn">Save &amp; Next</button>
+        </div>
+      </main>
+
+      <aside class="panel-box">
+        <div id="proctor-sidebar-widget" class="hidden">
+          <div class="proctor-cam-card">
+            <span class="proctor-live-pill"><span class="proctor-live-dot"></span> LIVE PROCTORING</span>
+            <video id="student-proctor-video" autoplay playsinline muted></video>
+          </div>
+          <p id="proctor-cam-status" style="font-size:0.78rem;color:var(--emerald);font-weight:700;margin:0 0 12px;">Camera Active • Streaming to Admin</p>
+        </div>
+        <h3 style="margin-top:0;">Question Palette</h3>
+        <p id="stats-summary" style="font-size:0.84rem;color:var(--muted);">Answered: 0</p>
+        <div class="palette-grid" id="palette-grid"></div>
+      </aside>
+    </div>
+
+    <section class="panel-box hidden" id="result-screen" style="margin-top:18px;"></section>
+  </div>
+
+  <script src="../assets/exam/config-v9.js"></script>
+  <script src="../assets/exam/exam-runner-v9.js"></script>
+</body>
+</html>

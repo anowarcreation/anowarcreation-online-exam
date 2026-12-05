@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Special Examination — Anowar Creation v6.0</title>
-  <link rel="stylesheet" href="../assets/exam/portal-v6.css" />
+  <title>AI-Proctored Special Examination — Anowar Creation v9.0</title>
+  <link rel="stylesheet" href="../assets/exam/portal-v9.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="container">
     <header class="navbar">
       <a class="brand" href="portal.html">
-        <span>Anowar Creation</span>
-        <span class="badge">Special Exam</span>
+        <img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" />
+        <div><div style="font-size:1.06rem;">Anowar Creation</div><span class="badge">AI-Proctored Special Exam</span></div>
       </a>
       <div class="nav-actions">
         <a class="btn" href="portal.html">Main Portal</a>
@@ -21,31 +21,64 @@
       </div>
     </header>
 
-    <section class="panel-box" style="margin-top:18px;">
-      <h2>Special Examination Access</h2>
-      <p style="color:var(--muted);">Enter your Special Exam Code, Student ID, and Registered Name to launch a scheduled special examination.</p>
-      <form id="special-exam-form" class="form-grid" autocomplete="off">
-        <div class="field"><label>Special Exam Code</label><input type="text" name="special_code" required /></div>
-        <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
-        <div class="field"><label>Registered Full Name</label><input type="text" name="student_name" required /></div>
-        <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Start Special Exam</button></div>
-      </form>
-      <p id="special-exam-msg" style="color:var(--danger);font-weight:600;margin-top:10px;"></p>
+    <section class="panel-box" style="margin-top:18px;border-top:4px solid var(--accent);">
+      <span class="badge">Live Camera &amp; Anti-Cheat Proctoring Active</span>
+      <h2 style="margin:8px 0 4px;">Special Examination Access</h2>
+      <p style="color:var(--muted);margin:0 0 14px;">Special exams require your <strong>Webcam / Front Camera</strong> to stay ON during the entire test. The Admin Invigilator monitors live feeds and can send real-time warnings.</p>
+
+      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:18px;align-items:start;">
+        <form id="special-exam-form" class="form-grid" autocomplete="off">
+          <div class="field"><label>Special Exam Code</label><input type="text" name="special_code" required /></div>
+          <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
+          <div class="field"><label>Registered Full Name</label><input type="text" name="student_name" required /></div>
+          <div class="field" style="justify-content:flex-end;"><button class="btn btn-warm" type="submit">Verify Camera &amp; Start Special Exam</button></div>
+          <p id="special-exam-msg" style="grid-column:1/-1;color:var(--danger);font-weight:700;margin:4px 0 0;"></p>
+        </form>
+
+        <div>
+          <div class="proctor-cam-card">
+            <span class="proctor-live-pill"><span class="proctor-live-dot"></span> CAMERA PREVIEW</span>
+            <video id="precheck-video" autoplay playsinline muted></video>
+          </div>
+          <button class="btn btn-sm" type="button" id="test-cam-btn" style="width:100%;">Test &amp; Enable Camera</button>
+        </div>
+      </div>
     </section>
 
     <section class="panel-box">
-      <h3 style="margin-top:0;">Active Special Exams</h3>
+      <h3 style="margin-top:0;">Scheduled Special Examinations</h3>
       <div id="special-exams-list"></div>
     </section>
   </div>
 
-  <script src="../assets/exam/config-v6.js"></script>
+  <script src="../assets/exam/config-v9.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", async () => {
       const sb = window.getAcSupabase ? window.getAcSupabase() : null;
-      const storeKey = "ac_portal_v6_shared_state";
+      const storeKey = "ac_portal_v9_shared_state";
       const state = JSON.parse(localStorage.getItem(storeKey) || "{}");
       let specialExams = state.special_exams || [];
+      let camReady = false;
+
+      async function enablePreviewCamera() {
+        const msg = document.getElementById("special-exam-msg");
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 480, height: 360, facingMode: "user" }, audio: false });
+          document.getElementById("precheck-video").srcObject = stream;
+          camReady = true;
+          msg.style.color = "var(--emerald)";
+          msg.textContent = "Camera verified and active! You can now start the Special Exam.";
+          return true;
+        } catch (err) {
+          camReady = false;
+          msg.style.color = "var(--danger)";
+          msg.textContent = "Camera access denied! Allow camera permission to attend a Special Exam.";
+          return false;
+        }
+      }
+
+      document.getElementById("test-cam-btn").addEventListener("click", enablePreviewCamera);
+      enablePreviewCamera();
 
       if (sb) {
         const { data } = await sb.functions.invoke("special-exam-api", { body: { action: "list_active" } });
@@ -56,44 +89,30 @@
       listEl.innerHTML = specialExams.length
         ? specialExams.map((sx) => `
             <div style="padding:12px;border:1px solid var(--border);border-radius:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-              <div>
-                <strong>${sx.title}</strong> <span class="badge">${sx.subject || "Special"}</span>
-                <p style="margin:4px 0 0;font-size:0.85rem;color:var(--muted);">Duration: ${sx.duration_minutes || 30} min • Code: <code>${sx.exam_code || "Protected"}</code></p>
-              </div>
-              <button class="btn btn-sm" type="button" onclick="document.querySelector('[name=special_code]').value='${sx.exam_code || ""}'">Use Code</button>
+              <div><strong>${sx.title}</strong> <span class="badge">${sx.subject || "Special"}</span> <span class="badge">Webcam Required</span><p style="margin:4px 0 0;font-size:0.85rem;color:var(--muted);">Duration: ${sx.duration_minutes || 30} min • Code: <code>${sx.exam_code || ""}</code></p></div>
+              <button class="btn btn-sm" type="button" onclick="document.querySelector('[name=special_code]').value='${sx.exam_code || ""}'">Select Exam</button>
             </div>`).join("")
-        : `<p style="color:var(--muted);">No special exams listed right now. Configure one in Admin Control → Tab 7.</p>`;
+        : `<p style="color:var(--muted);">No special exams published yet.</p>`;
 
       document.getElementById("special-exam-form").addEventListener("submit", async (e) => {
         e.preventDefault();
+        const msg = document.getElementById("special-exam-msg");
+        if (!camReady && !(await enablePreviewCamera())) return;
         const fd = new FormData(e.target);
         const code = String(fd.get("special_code") || "").trim();
         const sid = String(fd.get("student_id") || "").trim();
         const sname = String(fd.get("student_name") || "").trim();
-        const msg = document.getElementById("special-exam-msg");
 
         if (sb) {
-          const { data, error } = await sb.functions.invoke("special-exam-api", {
-            body: { action: "start", exam_code: code, student_id: sid, student_name: sname }
-          });
-          if (error || !data?.ok) {
-            msg.textContent = data?.error || error?.message || "Unable to start special exam.";
-            return;
-          }
-          sessionStorage.setItem("ac_exam_session", JSON.stringify({ exam: data.exam, student: data.student, questions: data.questions || [] }));
+          const { data, error } = await sb.functions.invoke("special-exam-api", { body: { action: "start", exam_code: code, student_id: sid, student_name: sname } });
+          if (error || !data?.ok) { msg.style.color = "var(--danger)"; msg.textContent = data?.error || error?.message || "Unable to start."; return; }
+          sessionStorage.setItem("ac_exam_session", JSON.stringify({ exam: { ...data.exam, is_special: true, proctor_camera: true }, student: data.student, questions: data.questions || [] }));
           window.location.href = "test.html";
           return;
         }
-
         const matched = specialExams.find((sx) => String(sx.exam_code).toLowerCase() === code.toLowerCase());
-        if (!matched) {
-          msg.textContent = "Invalid Special Exam Code.";
-          return;
-        }
-        sessionStorage.setItem("ac_exam_session", JSON.stringify({
-          exam: matched,
-          student: { student_id: sid, full_name: sname }
-        }));
+        if (!matched) { msg.style.color = "var(--danger)"; msg.textContent = "Invalid Special Exam Code."; return; }
+        sessionStorage.setItem("ac_exam_session", JSON.stringify({ exam: { ...matched, is_special: true, proctor_camera: true }, student: { student_id: sid, full_name: sname } }));
         window.location.href = "test.html";
       });
     });

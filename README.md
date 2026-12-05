@@ -1,6 +1,7 @@
-# Anowar Creation Online Exam Portal v6.0
+# Anowar Creation Online Exam & AI Proctoring Portal v9.0
 
-## Fixed & Upgraded in v6.0
-- **Student Portal (`exam/portal.html` & `assets/exam/portal-v6.js`):** Modern hero interface with live metrics, Special Exam spotlight card, Notice Board with zoomable images, 5 collapsed service cards, and automatic scroll-to-form focus when opening any card.
-- **Admin Control Center (`exam-admin/dashboard.html`):** Full live Supabase Student Registry & Profile Manager, Exam/Set Control, Question Bank + Bulk Import, Results & Erase History, Certificate Admin, Notice Board with Image Upload, and Special Exam controls.
-- **SQL & Edge Functions:** Complete `UNIFIED-EXAM-V6-MIGRATION.sql` and all 6 Edge Functions ready for deployment.
+## High-Tech Features in v9.0
+1. **Mandatory Live Camera Proctoring for Special Exams (`exam/special-exam.html` & `exam/test.html`):** Students must verify and keep their camera active during Special Exams; live camera frames and tab-switch counts stream to the Admin Invigilator panel every 4 seconds.
+2. **Admin Live Camera Wall & Real-Time Warning System (`exam-admin/dashboard.html` → Tab 1):** Watch live camera feeds of active Special Exam students, send instant audio-beep warning alerts (auto-terminating the exam after 3 warnings), or force-submit any suspicious exam immediately.
+3. **Anti-Cheat Browser Shield:** Fullscreen Guard, copy/right-click block, and tab-switch auto-submission.
+4. **All v8.0 Features:** Colorful multi-menu bar, continuous running ticker, Hero Photo/Video Notice Board, Multi-Subject Exam & File/Manual Question Bank, and Auto-QR Certificates.
