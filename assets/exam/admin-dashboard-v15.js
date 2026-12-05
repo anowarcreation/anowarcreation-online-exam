@@ -1,8 +1,8 @@
 document.addEventListener("DOMContentLoaded", async () => {
   const sb = window.getAcSupabase ? window.getAcSupabase() : null;
   const badge = document.getElementById("adm-badge"), loginSec = document.getElementById("adm-login"), panelSec = document.getElementById("adm-panel"), errEl = document.getElementById("adm-login-err");
-  const state = JSON.parse(localStorage.getItem("ac_portal_v15_shared_state") || "null") || { exams: [], questions: [], students: [], attempts: [], certificates: [], notices: [] };
-  function save() { localStorage.setItem("ac_portal_v15_shared_state", JSON.stringify(state)); }
+  const state = JSON.parse(localStorage.getItem("ac_portal_v16_shared_state") || "null") || { exams: [], questions: [], students: [], attempts: [], certificates: [], notices: [] };
+  function save() { localStorage.setItem("ac_portal_v16_shared_state", JSON.stringify(state)); }
 
   document.querySelectorAll(".side-btn").forEach((b) => {
     b.addEventListener("click", () => {
@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   async function checkAuth() {
     var sb = window.getAcSupabase ? window.getAcSupabase() : null;
-    if (!sb) { lock("Configure Supabase URL & Anon Key in config-v15.js to sign in."); return false; }
+    if (!sb) { lock("Configure Supabase URL & Anon Key in config-v16.js to sign in."); return false; }
     const { data: { session } } = await sb.auth.getSession();
     if (!session?.user) { lock(""); return false; }
     const { data: prof } = await sb.from("admin_profiles").select("role").eq("user_id", session.user.id).maybeSingle();
@@ -34,7 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("adm-login-form")?.addEventListener("submit", async (e) => {
     e.preventDefault(); errEl.textContent = "";
     var sb = window.getAcSupabase ? window.getAcSupabase() : null;
-    if (!sb) { lock("Configure Supabase URL & Anon Key in config-v15.js first."); return; }
+    if (!sb) { lock("Configure Supabase URL & Anon Key in config-v16.js first."); return; }
     const fd = new FormData(e.target);
     const { error } = await sb.auth.signInWithPassword({ email: String(fd.get("email")).trim(), password: String(fd.get("password")) });
     if (error) { errEl.textContent = error.message; return; }

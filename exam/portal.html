@@ -43,15 +43,15 @@
     <a class="core-card" href="certificate-verify.html"><span class="badge">04 • Certificate</span><h3>Certificate Verification</h3><p>Verify certificate number &amp; view certificate with student photo + QR.</p></a>
   </section>
 </div>
-<script src="../assets/exam/config-v15.js"></script>
+<script src="../assets/exam/config-v16.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", async () => {
     const sb = window.getAcSupabase ? window.getAcSupabase() : null;
-    const state = JSON.parse(localStorage.getItem("ac_portal_v15_shared_state") || "null") || { notices: [] };
+    const state = JSON.parse(localStorage.getItem("ac_portal_v16_shared_state") || "null") || { notices: [] };
     if (sb) {
       try {
         const { data } = await sb.from("ac_notices").select("*").order("created_at", { ascending: false });
-        if (data) { state.notices = data; localStorage.setItem("ac_portal_v15_shared_state", JSON.stringify(state)); }
+        if (data) { state.notices = data; localStorage.setItem("ac_portal_v16_shared_state", JSON.stringify(state)); }
       } catch (_) {}
     }
     const notices = state.notices || [];
