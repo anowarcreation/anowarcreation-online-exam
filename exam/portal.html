@@ -1,8 +1,137 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Student Portal | Anowar Creation</title><link rel="stylesheet" href="../assets/exam/style.css"><link rel="stylesheet" href="../assets/exam/exam-theme.css?v=homepage-ticker-v2"><link rel="icon" type="image/png" href="../assets/exam/anowar-creation-logo.png"></head><body><div class="wrap"><header class="topbar ac-home-topbar"><a class="ac-brand-lockup" href="portal.html"><img class="brand" src="../assets/exam/anowar-creation-logo.png" alt="Anowar Creation"><span class="ac-brand-heading"><strong>ANOWAR CREATION</strong><small>ONLINE EXAMINATION PORTAL</small></span></a><nav class="toplinks"><a href="portal.html">Student Entry</a><span aria-hidden="true">|</span><a href="../exam-admin/index.html">Admin</a></nav></header><section class="hero ac-home-hero"><div><span class="eyebrow">ANOWAR CREATION · ONLINE EXAMINATION</span><h1>Learn. Test.<br><span>Achieve More.</span></h1><div id="homeAnnouncementTicker" class="ac-announcement-ticker" hidden aria-live="polite"><span class="ac-ticker-label">ANNOUNCEMENT</span><div class="ac-ticker-viewport"><div id="homeAnnouncementText" class="ac-ticker-track"></div></div></div><p>A colourful, student-friendly examination space for registration, online tests, results and certificates. Start by entering your examination or create your Student ID.</p><div class="stats" style="margin-top:25px"><div class="stat"><strong>All</strong><span>Subjects</span></div><div class="stat"><strong>Timed</strong><span>Examinations</span></div><div class="stat"><strong>MCQ</strong><span>Assessments</span></div><div class="stat"><strong>CBT</strong><span>Exam mode</span></div></div></div><aside class="ac-notice-board" aria-live="polite"><div class="ac-notice-head"><span>📌</span><div><small>OFFICIAL UPDATES</small><h2>Notice Board</h2></div><span class="ac-live-dot">LATEST</span></div><a id="noticeImageLink" class="ac-notice-image-link" href="#" target="_blank" rel="noopener noreferrer" hidden><img id="noticeImage" alt="Latest notice uploaded by Anowar Creation Admin"></a><a id="noticeAction" class="ac-notice-action" href="#" target="_blank" rel="noopener noreferrer" hidden>Click here <span>↗</span></a><p id="noticeStatus" class="ac-notice-status">Official announcements</p></aside></section><section class="pagehead ac-choose-head"><div class="ac-choose-copy"><span class="eyebrow">STUDENT PORTAL</span><h1>Choose an option to continue</h1><p class="muted">Register, enter your examination, get your admit card, check results or validate a certificate.</p></div><div id="specialExamPlacement" class="ac-special-placement" hidden aria-live="polite"></div></section><section class="portal-grid portal-home-grid">
-<a class="card portal-home-card card-blue" href="enter.html"><span class="portal-icon blue">✦</span><h2 class="section-title">Enter Examination</h2><p class="muted">Enter a regular examination using your permanent Student ID and exam code.</p><span class="btn">Enter Now →</span></a>
-<div class="card portal-home-card card-purple registration-home-card"><a class="find-id-chip" href="find-student-id.html">Find Student ID</a><a class="portal-card-main" href="registration.html"><span class="portal-icon purple">♙+</span><h2 class="section-title">Registration &amp; Student ID</h2><p class="muted">Register once to receive your permanent Student ID.</p><span class="btn">Register →</span></a></div>
-<a class="card portal-home-card card-green" href="admit-card.html"><span class="portal-icon green">▣</span><h2 class="section-title">Get Admit Card</h2><p class="muted">Use your Student ID and choose a published exam.</p><span class="btn">Get Admit Card →</span></a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anowar Creation — Online Exam Portal v2.0</title>
+  <link rel="stylesheet" href="../assets/exam/portal-v2.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="navbar">
+      <a class="brand" href="portal.html">
+        <span>Anowar Creation</span>
+        <span class="brand-badge">Exam Portal v2.0</span>
+      </a>
+      <div class="nav-actions">
+        <a class="btn" href="find-student-id.html">Find Student ID</a>
+        <a class="btn" href="../exam-admin/dashboard.html">Admin Panel</a>
+        <button class="btn" type="button" onclick="toggleAcTheme()">Theme</button>
+      </div>
+    </header>
 
-<a class="card portal-home-card card-orange" href="result-history.html"><span class="portal-icon orange">▥</span><h2 class="section-title">Result &amp; History</h2><p class="muted">View a single exam result or your complete exam history.</p><span class="btn">View Results →</span></a>
-<a class="card portal-home-card card-pink" href="verify-certificate.html"><span class="portal-icon pink">✓</span><h2 class="section-title">Certificate Validation</h2><p class="muted">Verify a certificate using its certificate number.</p><span class="btn">Validate Certificate →</span></a>
-</section><footer class="footer">© <span id="year"></span> Anowar Creation · Online Examination System</footer></div><script>document.getElementById('year').textContent=new Date().getFullYear()</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script src="../assets/exam/notice-board.js?v=ticker-toggle-v7"></script><script src="../assets/exam/special-exam-placement.js?v=1"></script></body></html>
+    <section class="hero">
+      <div>
+        <h1>Online Examination & Certification Portal</h1>
+        <p>Select a service card below to register, enter your exam, download admit card, or verify certificate.</p>
+      </div>
+      <a class="btn btn-primary" href="test.html">Live Demo Exam</a>
+    </section>
+
+    <!-- 5 Cards Collapsed by Default -->
+    <section class="portal-grid" id="portalCards">
+      <div class="portal-card" data-target="panel-enter">
+        <strong>01 • Examination</strong>
+        <h3>Enter Examination</h3>
+        <p>Start test with Student ID, Name & Exam Code.</p>
+      </div>
+      <div class="portal-card" data-target="panel-register">
+        <strong>02 • New Candidate</strong>
+        <h3>Registration & Student ID</h3>
+        <p>Create your student profile and generate ID.</p>
+      </div>
+      <div class="portal-card" data-target="panel-admit">
+        <strong>03 • Hall Ticket</strong>
+        <h3>Admit Card</h3>
+        <p>View and print clean admit card.</p>
+      </div>
+      <div class="portal-card" data-target="panel-result">
+        <strong>04 • Scorecard</strong>
+        <h3>Result History</h3>
+        <p>Check attempt marks and status.</p>
+      </div>
+      <div class="portal-card" data-target="panel-cert">
+        <strong>05 • Authenticity</strong>
+        <h3>Certificate Validation</h3>
+        <p>Verify certificate number instantly.</p>
+      </div>
+    </section>
+
+    <!-- Active Panel Container -->
+    <section id="panel-enter" class="panel-box hidden">
+      <h2>Enter Examination</h2>
+      <form id="form-enter" class="form-grid" autocomplete="off">
+        <div class="field">
+          <label>Student ID</label>
+          <input type="text" name="student_id" required placeholder="e.g. AC2026001" />
+        </div>
+        <div class="field">
+          <label>Registered Full Name</label>
+          <input type="text" name="student_name" required placeholder="Exact registered name" />
+        </div>
+        <div class="field">
+          <label>Exam Code</label>
+          <input type="text" name="exam_code" required placeholder="Enter exam code" />
+        </div>
+        <div class="field" style="justify-content:flex-end;">
+          <button class="btn btn-primary" type="submit">Verify & Start Exam</button>
+        </div>
+      </form>
+      <p id="enter-msg"></p>
+    </section>
+
+    <section id="panel-register" class="panel-box hidden">
+      <h2>Registration & Student ID</h2>
+      <form id="form-register" class="form-grid" autocomplete="off">
+        <div class="field"><label>Full Name</label><input type="text" name="full_name" required /></div>
+        <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+        <div class="field"><label>Phone Number</label><input type="tel" name="phone" required /></div>
+        <div class="field" style="justify-content:flex-end;">
+          <button class="btn btn-primary" type="submit">Register & Generate ID</button>
+        </div>
+      </form>
+      <p id="register-msg"></p>
+    </section>
+
+    <section id="panel-admit" class="panel-box hidden">
+      <div class="no-print">
+        <h2>Admit Card</h2>
+        <form id="form-admit" class="form-grid" autocomplete="off">
+          <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
+          <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+          <div class="field" style="justify-content:flex-end;">
+            <button class="btn btn-primary" type="submit">Load Admit Card</button>
+          </div>
+        </form>
+      </div>
+      <div id="admit-output" style="margin-top:16px;"></div>
+    </section>
+
+    <section id="panel-result" class="panel-box hidden">
+      <h2>Result History</h2>
+      <form id="form-result" class="form-grid" autocomplete="off">
+        <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
+        <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+        <div class="field" style="justify-content:flex-end;">
+          <button class="btn btn-primary" type="submit">View Results</button>
+        </div>
+      </form>
+      <div id="result-output" style="margin-top:16px;"></div>
+    </section>
+
+    <section id="panel-cert" class="panel-box hidden">
+      <h2>Certificate Validation</h2>
+      <form id="form-cert" class="form-grid" autocomplete="off">
+        <div class="field"><label>Certificate Number</label><input type="text" name="certificate_no" required placeholder="e.g. AC-CERT-2026-101" /></div>
+        <div class="field" style="justify-content:flex-end;">
+          <button class="btn btn-primary" type="submit">Verify Certificate</button>
+        </div>
+      </form>
+      <div id="cert-output" style="margin-top:16px;"></div>
+    </section>
+  </div>
+
+  <script src="../assets/exam/config-v2.js"></script>
+  <script src="../assets/exam/portal-v2.js"></script>
+</body>
+</html>

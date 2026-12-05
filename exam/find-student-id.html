@@ -1,1 +1,36 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Find Student ID | Anowar Creation</title><link rel="stylesheet" href="../assets/exam/style.css"><link rel="stylesheet" href="../assets/exam/exam-theme.css?v=visual-refresh-1"><link rel="icon" href="../assets/exam/anowar-creation-logo.png"></head><body><div class="wrap"><header class="topbar"><a href="portal.html"><img class="brand" src="../assets/exam/anowar-creation-logo.png" alt="Anowar Creation"></a><nav class="toplinks"><a href="portal.html">Home / Student Portal</a><span>|</span><a href="../exam-admin/index.html">Admin</a></nav></header><main class="find-id-page"><div class="pagehead"><span class="eyebrow">STUDENT SUPPORT</span><h1>Find Student ID</h1><p class="muted">Enter the same registered phone number and date of birth used during registration.</p></div><section class="card" style="max-width:640px;margin:0 auto"><form id="findForm"><div class="field"><label for="findPhone">Registered Phone Number</label><input id="findPhone" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel" required></div><div class="field"><label for="findDob">Date of Birth</label><input id="findDob" type="date" required></div><button type="submit">Find Student ID</button><p id="findMsg" class="portal-msg" role="status"></p></form><p class="muted small">For privacy, only the matching registered phone number and DOB can retrieve an ID.</p></section></main><footer class="footer">© <span id="year"></span> Anowar Creation · Online Examination System</footer></div><script>document.getElementById('year').textContent=new Date().getFullYear()</script><script src="../assets/exam/find-student-id.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Student ID — Anowar Creation</title>
+  <link rel="stylesheet" href="../assets/exam/portal-v2.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="navbar">
+      <a class="brand" href="portal.html"><span>Anowar Creation</span><span class="brand-badge">Find ID</span></a>
+      <a class="btn" href="portal.html">Back to Portal</a>
+    </header>
+    <section class="panel-box">
+      <h2>Find Your Student ID</h2>
+      <form id="find-id-form" class="form-grid" autocomplete="off">
+        <div class="field"><label>Registered Name</label><input type="text" name="name" required /></div>
+        <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+        <div class="field"><label>Phone Number</label><input type="tel" name="phone" required /></div>
+        <div class="field" style="justify-content:flex-end;">
+          <button class="btn btn-primary" type="submit">Search Student ID</button>
+        </div>
+      </form>
+      <div id="find-id-result" style="margin-top:14px;"></div>
+    </section>
+  </div>
+  <script src="../assets/exam/config-v2.js"></script>
+  <script>
+    document.getElementById("find-id-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("find-id-result").textContent = "Connect to student-portal Edge Function to fetch matching Student ID.";
+    });
+  </script>
+</body>
+</html>
