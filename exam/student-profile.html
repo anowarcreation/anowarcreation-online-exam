@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Student Profile — Anowar Creation</title><link rel="stylesheet" href="../assets/exam/portal-v13.css" /><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><div class="container">
+    <div class="running-bar no-print">
+      <span class="running-tag">Notice</span>
+      <div class="marquee-track"><div class="marquee-content" id="running-notice-text">Welcome to Anowar Creation Online Exam Portal • Login to Student Profile for Exams, Marks, Certificate No &amp; Question Review • Download Admit Card &amp; Student ID JPG • Verify Certificate</div></div>
+    </div>
+    <header class="navbar no-print">
+      <a class="brand" href="portal.html"><img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" /><div><div style="font-size:1.05rem;">Anowar Creation</div><span class="badge">Exam Portal</span></div></a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="portal.html">Home</a>
+        <a class="nav-pill active" href="student-profile.html">Student Profile</a>
+        <a class="nav-pill" href="registration.html">Registration</a>
+        <a class="nav-pill" href="admit-card.html">Admit Card</a>
+        <a class="nav-pill" href="certificate-verify.html">Certificate Verify</a>
+        <a class="nav-pill admin-btn" href="../exam-admin/dashboard.html">Admin Panel</a>
+        <button class="nav-pill" type="button" onclick="toggleAcTheme()">Theme</button>
+      </nav>
+    </header>
+  <section id="sp-login-card" class="panel-box" style="margin-top:18px;max-width:680px;margin-left:auto;margin-right:auto;">
+    <h2 style="margin-top:0;">Student Profile Login</h2>
+    <p style="color:var(--muted);margin:0 0 14px;font-size:0.88rem;">Sign in with your Student ID and Date of Birth.</p>
+    <form id="sp-login-form" class="form-grid" autocomplete="off">
+      <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
+      <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+      <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Login</button></div>
+    </form>
+    <p id="sp-login-msg" style="color:var(--danger);font-weight:700;margin-top:8px;"></p>
+    <div style="margin-top:10px;font-size:0.84rem;color:var(--muted);">
+      Don't have a Student ID? <a href="registration.html" style="color:var(--primary);font-weight:700;text-decoration:none;">New Registration</a>
+    </div>
+  </section>
+
+  <div id="sp-workspace" class="hidden">
+    <section class="panel-box" style="margin-top:18px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+          <img id="sp-avatar-img" src="../assets/exam/anowar-creation-logo.svg" alt="Student Photo" class="student-avatar" />
+          <div>
+            <span class="badge">Student Profile</span>
+            <h2 style="margin:6px 0 4px;" id="sp-student-name">—</h2>
+            <p style="margin:0;color:var(--muted);font-size:0.88rem;" id="sp-student-info">—</p>
+          </div>
+        </div>
+        <button class="btn btn-mint btn-sm" type="button" onclick="window.switchProfileTab('ptab-admit')">Admit Card Download</button>
+      </div>
+    </section>
+
+    <div class="profile-tabs no-print">
+      <button class="ptab-btn active" type="button" data-ptab="ptab-exams">Take Exam</button>
+      <button class="ptab-btn" type="button" data-ptab="ptab-results">Exams, Marks &amp; Certificates</button>
+      <button class="ptab-btn" type="button" data-ptab="ptab-admit">Admit Card</button>
+    </div>
+
+    <!-- Take Exam -->
+    <section id="ptab-exams" class="panel-box ptab-sec">
+      <h3 style="margin-top:0;">Available Exams</h3>
+      <div id="sp-available-exams" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;"></div>
+    </section>
+
+    <!-- Attempted Exams, Marks, Certificate No (with download/view button beside it) & Subject Question Breakdown -->
+    <section id="ptab-results" class="panel-box ptab-sec hidden">
+      <h3 style="margin-top:0;">Attempted Exams, Marks &amp; Certificate No (Click Subject for All Questions)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Subject / Exam</th><th>Marks</th><th>Status</th><th>Certificate No &amp; Action</th><th>Date</th><th>Questions</th></tr></thead>
+          <tbody id="sp-results-tbody"></tbody>
+        </table>
+      </div>
+
+      <div id="sp-question-breakdown" class="hidden" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <h4 id="sp-breakdown-title" style="margin:0 0 10px;">Question Breakdown</h4>
+        <div id="sp-breakdown-list"></div>
+      </div>
+
+      <div id="sp-cert-viewer" class="hidden" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h4 style="margin:0;">Certificate Preview</h4>
+          <button class="btn btn-primary btn-sm no-print" type="button" onclick="window.print()">Download / Print Certificate</button>
+        </div>
+        <div id="sp-cert-frame-box"></div>
+      </div>
+    </section>
+
+    <!-- Admit Card -->
+    <section id="ptab-admit" class="panel-box ptab-sec hidden">
+      <div class="admit-box" id="sp-admit-card-box"></div>
+      <button class="btn btn-primary no-print" type="button" style="margin-top:12px;" onclick="window.print()">Download / Print Admit Card</button>
+    </section>
+  </div>
+</div>
+<script src="../assets/exam/config-v13.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const sb = window.getAcSupabase ? window.getAcSupabase() : null;
+    const state = JSON.parse(localStorage.getItem("ac_portal_v13_shared_state") || "{}");
+    let studentObj = null, attemptsList = [], certsList = [], questionsList = state.questions || [], examsList = state.exams || [];
+
+    window.switchProfileTab = (tabId) => {
+      document.querySelectorAll(".ptab-btn").forEach((x) => x.classList.toggle("active", x.dataset.ptab === tabId));
+      document.querySelectorAll(".ptab-sec").forEach((s) => s.classList.toggle("hidden", s.id !== tabId));
+    };
+    document.querySelectorAll(".ptab-btn").forEach((b) => b.addEventListener("click", () => window.switchProfileTab(b.dataset.ptab)));
+
+    document.getElementById("sp-login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target), sid = String(fd.get("student_id") || "").trim(), dob = fd.get("dob");
+      const msg = document.getElementById("sp-login-msg"); msg.textContent = "";
+      studentObj = null;
+
+      if (sb) {
+        try {
+          const { data } = await sb.functions.invoke("student-portal", { body: { action: "admit_card", student_id: sid, dob } });
+          studentObj = data?.student || null;
+          if (studentObj) {
+            const rRes = await sb.functions.invoke("student-portal", { body: { action: "results", student_id: sid, dob } });
+            attemptsList = rRes?.data?.attempts || [];
+            const [cRes, qRes, exRes] = await Promise.all([
+              sb.from("ac_exam_certificates").select("*").eq("student_id", sid),
+              sb.from("ac_exam_questions").select("*"),
+              sb.from("ac_exams").select("*").eq("is_active", true)
+            ]);
+            if (cRes?.data) certsList = cRes.data;
+            if (qRes?.data?.length) questionsList = qRes.data;
+            if (exRes?.data?.length) examsList = exRes.data;
+          }
+        } catch (_) {}
+      }
+
+      if (!studentObj) {
+        studentObj = (state.students || []).find((s) => String(s.student_id).toLowerCase() === sid.toLowerCase() && s.dob === dob);
+        attemptsList = (state.attempts || []).filter((a) => String(a.student_id).toLowerCase() === sid.toLowerCase());
+        certsList = (state.certificates || []).filter((c) => String(c.student_id).toLowerCase() === sid.toLowerCase());
+      }
+
+      if (!studentObj) { msg.textContent = "Invalid Student ID or Date of Birth."; document.getElementById("sp-workspace").classList.add("hidden"); return; }
+
+      const photoSrc = studentObj.photo_data || "../assets/exam/anowar-creation-logo.svg";
+      document.getElementById("sp-avatar-img").src = photoSrc;
+      document.getElementById("sp-workspace").classList.remove("hidden");
+      document.getElementById("sp-student-name").textContent = studentObj.full_name;
+      document.getElementById("sp-student-info").innerHTML = `Student ID: <code>${studentObj.student_id}</code> • DOB: <strong>${studentObj.dob}</strong> • Phone: <strong>${studentObj.phone || "-"}</strong>${studentObj.email ? ` • Email: <strong>${studentObj.email}</strong>` : ""}`;
+
+      document.getElementById("sp-admit-card-box").innerHTML = `<div class="admit-top-grid"><div><h3 style="margin-top:0;">Anowar Creation — Examination Admit Card</h3><p><strong>Candidate Name:</strong> ${studentObj.full_name}</p><p><strong>Student ID:</strong> <code>${studentObj.student_id}</code> &nbsp;|&nbsp; <strong>DOB:</strong> ${studentObj.dob}</p><p><strong>Phone:</strong> ${studentObj.phone || "-"}</p></div><img src="${photoSrc}" alt="Photo" class="student-avatar" style="width:96px;height:110px;" /></div>`;
+
+      const exBox = document.getElementById("sp-available-exams");
+      exBox.innerHTML = examsList.length
+        ? examsList.map((ex) => `<div style="padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);"><span class="badge">${ex.subject} • Set ${ex.set_number || 1}</span><h4 style="margin:8px 0 4px;">${ex.title}</h4><p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Duration: ${ex.duration_minutes || 20} mins</p><button class="btn btn-primary btn-sm" type="button" onclick="window.launchProfileExam('${ex.id}')">Start Exam</button></div>`).join("")
+        : `<div style="padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);"><span class="badge">General Practice</span><h4 style="margin:8px 0 4px;">Online Examination</h4><p style="margin:0 0 10px;font-size:0.84rem;color:var(--muted);">Duration: 15 mins</p><button class="btn btn-primary btn-sm" type="button" onclick="window.launchProfileExam('demo')">Start Exam</button></div>`;
+
+      window.launchProfileExam = (examId) => {
+        const chosen = examsList.find((x) => String(x.id) === String(examId)) || { id: "demo", title: "Online Examination", subject: "General", set_number: 1, duration_minutes: 15, pass_percent: 40 };
+        sessionStorage.setItem("ac_exam_session", JSON.stringify({ student: studentObj, exam: chosen }));
+        window.location.href = "test.html";
+      };
+
+      const rBody = document.getElementById("sp-results-tbody");
+      rBody.innerHTML = attemptsList.length
+        ? attemptsList.map((att, i) => {
+            const subj = att.subject || att.exam_title || "Exam";
+            const passed = att.passed !== false;
+            const cMatch = certsList.find((c) => c.student_id === studentObj.student_id && (!att.subject || String(c.subject || "").toLowerCase().includes(String(att.subject).toLowerCase())));
+            const certNo = att.certificate_no || cMatch?.certificate_no || (passed ? `AC-CERT-${studentObj.student_id}-${i + 1}` : "—");
+            const marks = att.score ?? `${att.score_num ?? 0} / ${att.total_num ?? 0}`;
+            const certCell = passed
+              ? `<code>${certNo}</code> <button class="btn btn-mint btn-sm" type="button" title="View / Download Certificate" onclick="window.viewCertificateModal('${certNo}', '${subj}', '${marks}')">&#8681; Cert</button>`
+              : "—";
+            return `<tr><td><button class="btn btn-sm" style="border:none;background:transparent;padding:0;color:var(--primary);font-weight:700;text-decoration:underline;" type="button" onclick="window.openSubjectQuestions(${i})">${subj}</button></td><td><strong>${marks}</strong></td><td><span class="badge">${passed ? "PASS" : "FAIL"}</span></td><td>${certCell}</td><td>${String(att.created_at || "").slice(0, 10)}</td><td><button class="btn btn-primary btn-sm" type="button" onclick="window.openSubjectQuestions(${i})">View Questions</button></td></tr>`;
+          }).join("")
+        : `<tr><td colspan="6" style="color:var(--muted);">No exam attempts found yet.</td></tr>`;
+
+      window.viewCertificateModal = (certNo, subj, gradeText) => {
+        const qr = window.buildCertQrUrl(certNo);
+        document.getElementById("sp-cert-frame-box").innerHTML = `<div class="cert-frame"><div class="cert-top"><strong>ANOWAR CREATION ACADEMY</strong><span class="badge">VERIFIED CERTIFICATE</span></div><div class="cert-main"><img src="${photoSrc}" alt="Photo" class="cert-student-photo" /><div><h3 style="margin:0 0 6px;">${studentObj.full_name}</h3><p style="margin:0 0 4px;">Student ID: <code>${studentObj.student_id}</code> • DOB: <strong>${studentObj.dob}</strong></p><p style="margin:0 0 4px;">Subject: <strong>${subj}</strong> • Score: <strong>${gradeText}</strong></p><p style="margin:0;font-size:0.84rem;color:var(--muted);">Certificate No: <code>${certNo}</code></p></div><div class="qr-card"><img src="${qr}" alt="QR" /><span style="font-size:0.7rem;font-weight:700;display:block;margin-top:4px;">Scan to Verify</span></div></div></div>`;
+        const cv = document.getElementById("sp-cert-viewer");
+        cv.classList.remove("hidden");
+        cv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+
+      window.openSubjectQuestions = (idx) => {
+        const att = attemptsList[idx];
+        if (!att) return;
+        const subj = att.subject || att.exam_title || "Exam";
+        document.getElementById("sp-breakdown-title").textContent = `${subj} — All Questions (Right vs Wrong)`;
+        let items = att.answers || att.review_items || [];
+        if (!items.length) {
+          const matches = questionsList.filter((q) => String(q.exam_id) === String(att.exam_id));
+          items = (matches.length ? matches : questionsList).map((q, qIdx) => ({
+            question_text: q.question_text,
+            correct_option: q.correct_option,
+            selected_option: att.selected_map?.[qIdx] || q.correct_option,
+            explanation: q.explanation || ""
+          }));
+        }
+        document.getElementById("sp-breakdown-list").innerHTML = items.length
+          ? items.map((it, n) => {
+              const uAns = it.selected_option || it.user_answer || "Skipped";
+              const cAns = it.correct_option || "A";
+              const isOk = String(uAns).toUpperCase() === String(cAns).toUpperCase();
+              return `<div style="padding:12px;border:1px solid ${isOk ? "rgba(5,150,105,0.45)" : "rgba(220,38,38,0.45)"};border-radius:10px;margin-bottom:10px;background:var(--surface-2);"><div style="display:flex;justify-content:space-between;"><strong>Q${n + 1}: ${it.question_text}</strong><span class="badge">${isOk ? "RIGHT" : "WRONG"}</span></div><p style="margin:6px 0 0;font-size:0.86rem;">Your Answer: <strong style="color:${isOk ? "var(--emerald)" : "var(--danger)"};">${uAns}</strong> • Correct: <strong style="color:var(--emerald);">${cAns}</strong></p>${it.explanation ? `<p style="margin:4px 0 0;font-size:0.83rem;color:var(--muted);">${it.explanation}</p>` : ""}</div>`;
+            }).join("")
+          : `<p style="color:var(--muted);">No question list stored for this attempt.</p>`;
+        const box = document.getElementById("sp-question-breakdown");
+        box.classList.remove("hidden");
+        box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      };
+    });
+  });
+</script></body></html>

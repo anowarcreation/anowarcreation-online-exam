@@ -1,1 +1,46 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Get Admit Card | Anowar Creation</title><link rel="stylesheet" href="../assets/exam/style.css"><link rel="icon" type="image/png" href="../assets/exam/anowar-creation-logo.png"></head><body><div class="wrap"><header class="topbar"><a href="portal.html"><img class="brand" src="../assets/exam/anowar-creation-logo.png" alt="Anowar Creation"></a><nav class="toplinks"><a href="portal.html">← Back to Student Portal</a><a href="../exam-admin/index.html">Admin</a></nav></header><main class="card entry-card service-page"><span class="eyebrow">STUDENT DOCUMENT</span><h1 class="section-title" style="margin-top:12px">Get Admit Card</h1><p class="muted">Enter your details for this request. Details from other pages will not be filled automatically.</p><form id="admitForm"><div class="field"><label for="admitId">Student ID</label><input id="admitId" maxlength="40" autocomplete="off" required></div><div class="field"><label for="admitDob">Date of Birth</label><input id="admitDob" type="date" required></div><div class="field"><label for="admitSubject">Subject / Examination</label><select id="admitSubject" required><option value="">Loading published exams…</option></select></div><button type="submit">Generate Admit Card</button><p id="admitMsg" class="portal-msg" role="status"></p></form><div id="admitResult" class="portal-result printable-document hidden"></div></main><footer class="footer">© <span id="year"></span> Anowar Creation · Online Examination Portal</footer></div><script>document.getElementById('year').textContent=new Date().getFullYear()</script><script src="../assets/exam/student-service-pages.js?v=1"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Admit Card — Anowar Creation</title><link rel="stylesheet" href="../assets/exam/portal-v13.css" /><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><div class="container">
+    <div class="running-bar no-print">
+      <span class="running-tag">Notice</span>
+      <div class="marquee-track"><div class="marquee-content" id="running-notice-text">Welcome to Anowar Creation Online Exam Portal • Login to Student Profile for Exams, Marks, Certificate No &amp; Question Review • Download Admit Card &amp; Student ID JPG • Verify Certificate</div></div>
+    </div>
+    <header class="navbar no-print">
+      <a class="brand" href="portal.html"><img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" /><div><div style="font-size:1.05rem;">Anowar Creation</div><span class="badge">Exam Portal</span></div></a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="portal.html">Home</a>
+        <a class="nav-pill" href="student-profile.html">Student Profile</a>
+        <a class="nav-pill" href="registration.html">Registration</a>
+        <a class="nav-pill active" href="admit-card.html">Admit Card</a>
+        <a class="nav-pill" href="certificate-verify.html">Certificate Verify</a>
+        <a class="nav-pill admin-btn" href="../exam-admin/dashboard.html">Admin Panel</a>
+        <button class="nav-pill" type="button" onclick="toggleAcTheme()">Theme</button>
+      </nav>
+    </header>
+  <section class="panel-box" style="margin-top:18px;">
+    <div class="no-print">
+      <h2 style="margin-top:0;">Admit Card Download</h2>
+      <form id="admit-form" class="form-grid" autocomplete="off">
+        <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
+        <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+        <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Load Admit Card</button></div>
+      </form>
+    </div>
+    <div id="admit-area" style="margin-top:16px;"></div>
+  </section>
+</div>
+<script src="../assets/exam/config-v13.js"></script>
+<script>
+  document.getElementById("admit-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target), sid = String(fd.get("student_id")).trim(), dob = fd.get("dob");
+    const sb = window.getAcSupabase ? window.getAcSupabase() : null, area = document.getElementById("admit-area");
+    let student = null;
+    if (sb) { const { data } = await sb.functions.invoke("student-portal", { body: { action: "admit_card", student_id: sid, dob } }); student = data?.student; }
+    else { const st = JSON.parse(localStorage.getItem("ac_portal_v13_shared_state") || "{}"); student = (st.students || []).find((s) => s.student_id.toLowerCase() === sid.toLowerCase() && s.dob === dob); }
+    if (!student) { area.innerHTML = `<p style="color:var(--danger);font-weight:700;">No student found with this Student ID &amp; DOB.</p>`; return; }
+    const photo = student.photo_data || "../assets/exam/anowar-creation-logo.svg";
+    area.innerHTML = `<div class="admit-box"><div class="admit-top-grid"><div><h3 style="margin-top:0;">Anowar Creation — Official Admit Card</h3><p><strong>Candidate Name:</strong> ${student.full_name}</p><p><strong>Student ID:</strong> <code>${student.student_id}</code> &nbsp;|&nbsp; <strong>DOB:</strong> ${student.dob}</p><p><strong>Phone No:</strong> ${student.phone || "-"}</p></div><img src="${photo}" alt="Photo" class="student-avatar" style="width:96px;height:110px;" /></div><button class="btn btn-primary no-print" type="button" style="margin-top:14px;" onclick="window.print()">Download / Print Admit Card</button></div>`;
+  });
+</script></body></html>

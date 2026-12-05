@@ -1,169 +1,64 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Anowar Creation — Online Exam & AI Proctoring Portal v9.0</title>
-  <link rel="stylesheet" href="../assets/exam/portal-v9.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-  <div class="container">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Home — Anowar Creation</title><link rel="stylesheet" href="../assets/exam/portal-v13.css" /><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><div class="container">
     <div class="running-bar no-print">
-      <span class="running-tag">Live Notice</span>
-      <div class="marquee-track">
-        <div class="marquee-content" id="running-notice-text">
-          Welcome to Anowar Creation Online Exam &amp; Digital Academy • Multi-Subject Exams • AI-Proctored Special Exams • Auto-QR Verified Certificates
-        </div>
-      </div>
+      <span class="running-tag">Notice</span>
+      <div class="marquee-track"><div class="marquee-content" id="running-notice-text">Welcome to Anowar Creation Online Exam Portal • Login to Student Profile for Exams, Marks, Certificate No &amp; Question Review • Download Admit Card &amp; Student ID JPG • Verify Certificate</div></div>
     </div>
-
     <header class="navbar no-print">
-      <a class="brand" href="portal.html">
-        <img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" />
-        <div>
-          <div style="font-size:1.08rem;line-height:1.1;">Anowar Creation</div>
-          <span class="badge">Exam Portal v9.0</span>
-        </div>
-      </a>
-
-      <nav class="menu-strip">
-        <a class="menu-link active" href="portal.html">Home</a>
-        <button class="menu-link" type="button" onclick="window.openPortalCard('panel-enter')">All Exams</button>
-        <a class="menu-link special-pill" href="special-exam.html">Special Exam (Live Cam)</a>
-        <button class="menu-link" type="button" onclick="window.openPortalCard('panel-register')">Registration</button>
-        <button class="menu-link" type="button" onclick="window.openPortalCard('panel-admit')">Admit Card</button>
-        <button class="menu-link" type="button" onclick="window.openPortalCard('panel-result')">Results</button>
-        <button class="menu-link" type="button" onclick="window.openPortalCard('panel-cert')">Verify QR Cert</button>
-        <a class="menu-link" href="find-student-id.html">Find ID</a>
-        <a class="menu-link" href="../exam-admin/dashboard.html">Admin</a>
-        <button class="menu-link" type="button" onclick="toggleAcTheme()">Theme</button>
+      <a class="brand" href="portal.html"><img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" /><div><div style="font-size:1.05rem;">Anowar Creation</div><span class="badge">Exam Portal</span></div></a>
+      <nav class="nav-links">
+        <a class="nav-pill active" href="portal.html">Home</a>
+        <a class="nav-pill" href="student-profile.html">Student Profile</a>
+        <a class="nav-pill" href="registration.html">Registration</a>
+        <a class="nav-pill" href="admit-card.html">Admit Card</a>
+        <a class="nav-pill" href="certificate-verify.html">Certificate Verify</a>
+        <a class="nav-pill admin-btn" href="../exam-admin/dashboard.html">Admin Panel</a>
+        <button class="nav-pill" type="button" onclick="toggleAcTheme()">Theme</button>
       </nav>
     </header>
-
-    <section class="hero-grid no-print">
-      <div class="hero-card">
-        <div>
-          <span class="badge" id="portal-conn-badge">Next-Gen AI Proctoring &amp; CBT</span>
-          <h1 class="hero-title">Smart Online Examination &amp; Live Camera Proctored Hub</h1>
-          <p style="margin:0 0 16px;color:var(--muted);">
-            Take multi-subject MCQ tests, join camera-monitored Special Exams, download printable Admit Cards, and verify certificates with automatic QR codes.
-          </p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button class="btn btn-primary" type="button" onclick="window.openPortalCard('panel-enter')">Start Regular Exam</button>
-            <a class="btn btn-warm" href="special-exam.html">Enter Special Exam</a>
-            <button class="btn btn-mint" type="button" onclick="window.openPortalCard('panel-register')">Get Student ID</button>
-          </div>
-        </div>
-        <div class="hero-stats">
-          <div class="stat-chip"><span>Subjects</span><strong id="hero-subj-count">0</strong></div>
-          <div class="stat-chip"><span>Exam Sets</span><strong id="hero-exam-count">0</strong></div>
-          <div class="stat-chip"><span>Special Exams</span><strong id="hero-special-count">0</strong></div>
-          <div class="stat-chip"><span>Proctoring</span><strong>Live Cam</strong></div>
-        </div>
+  <section class="home-top no-print">
+    <div class="panel-box" style="margin:0;display:flex;flex-direction:column;justify-content:space-between;">
+      <div>
+        <span class="badge">Anowar Creation Exam Portal</span>
+        <h1 style="margin:10px 0 8px;font-size:1.65rem;line-height:1.25;">Simple Online Exam &amp; Student Portal</h1>
+        <p style="margin:0 0 16px;color:var(--muted);">Login to Student Profile to take exams, check marks &amp; certificate numbers, inspect every question, download Admit Card or Student ID JPG, and verify certificates.</p>
       </div>
-
-      <aside class="hero-notice-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px;">
-          <strong style="font-size:1rem;">Notice Board (Photo &amp; Video)</strong>
-          <span class="badge" id="hero-notice-count">0 Updates</span>
-        </div>
-        <div class="hero-notice-feed" id="hero-notice-feed"></div>
-      </aside>
-    </section>
-
-    <section class="subject-bar no-print">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <strong>Available Exam Subjects &amp; Published Sets</strong>
-        <span style="font-size:0.82rem;color:var(--muted);">Click any subject/set to pre-fill Exam Code</span>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a class="btn btn-primary" href="student-profile.html">Student Profile</a>
+        <a class="btn btn-mint" href="registration.html">Registration</a>
+        <a class="btn" href="admit-card.html">Admit Card</a>
       </div>
-      <div class="subject-chips" id="subject-chips-list"></div>
-    </section>
-
-    <section class="portal-grid no-print">
-      <div class="portal-card" data-target="panel-enter"><span class="badge">01 • Exam Hall</span><h3>Enter Examination</h3><p>Start subject test with Student ID &amp; Exam Code.</p></div>
-      <div class="portal-card" data-target="panel-special"><span class="badge">02 • Live Cam</span><h3>Special Exam</h3><p>Camera-monitored special scholarship tests.</p></div>
-      <div class="portal-card" data-target="panel-register"><span class="badge">03 • New Student</span><h3>Registration &amp; ID</h3><p>Instant Student ID generation for new candidates.</p></div>
-      <div class="portal-card" data-target="panel-admit"><span class="badge">04 • Hall Ticket</span><h3>Admit Card</h3><p>View &amp; print clean official Admit Card.</p></div>
-      <div class="portal-card" data-target="panel-result"><span class="badge">05 • Scorecard</span><h3>Result History</h3><p>Check all exam scores &amp; pass status.</p></div>
-      <div class="portal-card" data-target="panel-cert"><span class="badge">06 • Auto-QR</span><h3>Certificate &amp; QR</h3><p>Verify certificate &amp; download QR certificate.</p></div>
-    </section>
-
-    <section id="panel-enter" class="panel-box hidden" style="margin-top:18px;">
-      <h2>Enter Regular Examination</h2>
-      <form id="form-enter" class="form-grid" autocomplete="off">
-        <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
-        <div class="field"><label>Registered Full Name</label><input type="text" name="student_name" required /></div>
-        <div class="field"><label>Exam Code</label><input type="text" name="exam_code" id="portal-exam-code-input" required /></div>
-        <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Verify &amp; Launch Exam</button></div>
-      </form>
-      <p id="enter-msg" style="color:var(--danger);font-weight:700;margin-top:8px;"></p>
-    </section>
-
-    <section id="panel-special" class="panel-box hidden" style="margin-top:18px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-        <div>
-          <h2 style="margin:0;">Special Examination (Live Camera Required)</h2>
-          <p style="margin:4px 0 0;font-size:0.85rem;color:var(--muted);">Your camera will turn on and stream live to the Admin Invigilator during this exam.</p>
-        </div>
-        <a class="btn btn-warm btn-sm" href="special-exam.html">Open Camera Check &amp; Special Portal</a>
-      </div>
-    </section>
-
-    <section id="panel-register" class="panel-box hidden" style="margin-top:18px;">
-      <h2>Candidate Registration &amp; Student ID</h2>
-      <form id="form-register" class="form-grid" autocomplete="off">
-        <div class="field"><label>Full Name</label><input type="text" name="full_name" required /></div>
-        <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
-        <div class="field"><label>Phone Number</label><input type="tel" name="phone" required /></div>
-        <div class="field"><label>Email (Optional)</label><input type="email" name="email" /></div>
-        <div class="field" style="justify-content:flex-end;"><button class="btn btn-mint" type="submit">Register &amp; Generate ID</button></div>
-      </form>
-      <div id="register-msg" style="margin-top:12px;"></div>
-    </section>
-
-    <section id="panel-admit" class="panel-box hidden" style="margin-top:18px;">
-      <div class="no-print">
-        <h2>Official Admit Card</h2>
-        <form id="form-admit" class="form-grid" autocomplete="off">
-          <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
-          <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
-          <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Generate Admit Card</button></div>
-        </form>
-      </div>
-      <div id="admit-output" style="margin-top:14px;"></div>
-    </section>
-
-    <section id="panel-result" class="panel-box hidden" style="margin-top:18px;">
-      <h2>Student Result History</h2>
-      <form id="form-result" class="form-grid" autocomplete="off">
-        <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
-        <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
-        <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">View Results</button></div>
-      </form>
-      <div id="result-output" style="margin-top:14px;"></div>
-    </section>
-
-    <section id="panel-cert" class="panel-box hidden" style="margin-top:18px;">
-      <div class="no-print">
-        <h2>Certificate Validation &amp; Auto-QR Generator</h2>
-        <form id="form-cert" class="form-grid" autocomplete="off">
-          <div class="field"><label>Certificate Number</label><input type="text" name="certificate_no" id="cert-verify-input" required /></div>
-          <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Verify &amp; Render QR Certificate</button></div>
-        </form>
-      </div>
-      <div id="cert-output" style="margin-top:16px;"></div>
-    </section>
-  </div>
-
-  <div id="media-lightbox" class="modal-backdrop hidden no-print" onclick="this.classList.add('hidden')">
-    <div class="modal-card" style="max-width:860px;text-align:center;" onclick="event.stopPropagation()">
-      <img id="lightbox-img" src="" alt="Notice Media" style="max-width:100%;max-height:76vh;border-radius:12px;" />
-      <div style="margin-top:12px;"><button class="btn btn-primary" type="button" onclick="document.getElementById('media-lightbox').classList.add('hidden')">Close Preview</button></div>
     </div>
-  </div>
-
-  <script src="../assets/exam/config-v9.js"></script>
-  <script src="../assets/exam/portal-v9.js"></script>
-</body>
-</html>
+    <aside class="panel-box" style="margin:0;max-height:310px;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:8px;"><strong>Notice Board</strong><span class="badge" id="notice-count-badge">0</span></div>
+      <div id="home-notice-list" style="margin-top:10px;display:flex;flex-direction:column;gap:10px;"></div>
+    </aside>
+  </section>
+  <section class="home-cards-4 no-print">
+    <a class="core-card" href="student-profile.html"><span class="badge">01 • Profile</span><h3>Student Profile</h3><p>Login inside with ID + DOB, small New Registration link below, exams, marks, cert &amp; questions.</p></a>
+    <a class="core-card" href="registration.html"><span class="badge">02 • Register</span><h3>Registration</h3><p>Register with photo (max 500 KB), copy Student ID &amp; download JPG ID card.</p></a>
+    <a class="core-card" href="admit-card.html"><span class="badge">03 • Admit</span><h3>Admit Card</h3><p>View &amp; download / print Admit Card with photo.</p></a>
+    <a class="core-card" href="certificate-verify.html"><span class="badge">04 • Certificate</span><h3>Certificate Verification</h3><p>Verify certificate number &amp; view certificate with student photo + QR.</p></a>
+  </section>
+</div>
+<script src="../assets/exam/config-v13.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", async () => {
+    const sb = window.getAcSupabase ? window.getAcSupabase() : null;
+    const state = JSON.parse(localStorage.getItem("ac_portal_v13_shared_state") || "null") || { notices: [] };
+    if (sb) {
+      try {
+        const { data } = await sb.from("ac_notices").select("*").order("created_at", { ascending: false });
+        if (data) { state.notices = data; localStorage.setItem("ac_portal_v13_shared_state", JSON.stringify(state)); }
+      } catch (_) {}
+    }
+    const notices = state.notices || [];
+    document.getElementById("notice-count-badge").textContent = String(notices.length);
+    if (notices.length) document.getElementById("running-notice-text").textContent = notices.map((n) => `★ ${n.title}: ${n.body}`).join("   •   ");
+    document.getElementById("home-notice-list").innerHTML = notices.length
+      ? notices.map((n) => `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);"><strong>${n.title}</strong><p style="margin:4px 0 0;font-size:0.84rem;color:var(--muted);">${n.body}</p>${n.image_url ? `<img src="${n.image_url}" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;margin-top:8px;" />` : ""}${n.video_url ? `<video src="${n.video_url}" controls style="width:100%;max-height:150px;border-radius:8px;margin-top:8px;"></video>` : ""}</div>`).join("")
+      : `<p style="color:var(--muted);font-size:0.85rem;margin:0;">No notices published yet.</p>`;
+  });
+</script></body></html>

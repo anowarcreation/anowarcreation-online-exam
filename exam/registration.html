@@ -1,1 +1,174 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registration & Student ID | Anowar Creation</title><link rel="stylesheet" href="../assets/exam/style.css"><link rel="icon" type="image/png" href="../assets/exam/anowar-creation-logo.png"></head><body><div class="wrap"><header class="topbar"><a href="portal.html"><img class="brand" src="../assets/exam/anowar-creation-logo.png" alt="Anowar Creation"></a><nav class="toplinks"><a href="portal.html">← Back to Student Portal</a><a href="../exam-admin/index.html">Admin</a></nav></header><main class="card entry-card service-page" id="registration-page"><span class="eyebrow">STUDENT REGISTRATION</span><h1 class="section-title" style="margin-top:12px">Registration &amp; Student ID</h1><p class="muted">Register once. Keep your phone number and DOB safe.</p><form id="registerForm"><div class="field"><label for="regName">Full Name</label><input id="regName" maxlength="100" autocomplete="name" required></div><div class="field"><label for="regDob">Date of Birth</label><input id="regDob" type="date" required></div><div class="field"><label for="regPhone">Phone Number</label><input id="regPhone" type="tel" inputmode="numeric" maxlength="16" autocomplete="tel" required></div><button type="submit">Register</button><p id="registerMsg" class="portal-msg" role="status"></p><section id="registrationReceipt" class="portal-result printable-document hidden"></section></form></main><footer class="footer">© <span id="year"></span> Anowar Creation · Online Examination Portal</footer></div><script>document.getElementById('year').textContent=new Date().getFullYear()</script><script src="../assets/exam/student-service-pages.js?v=1"></script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Registration — Anowar Creation</title><link rel="stylesheet" href="../assets/exam/portal-v13.css" /><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><div class="container">
+    <div class="running-bar no-print">
+      <span class="running-tag">Notice</span>
+      <div class="marquee-track"><div class="marquee-content" id="running-notice-text">Welcome to Anowar Creation Online Exam Portal • Login to Student Profile for Exams, Marks, Certificate No &amp; Question Review • Download Admit Card &amp; Student ID JPG • Verify Certificate</div></div>
+    </div>
+    <header class="navbar no-print">
+      <a class="brand" href="portal.html"><img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" /><div><div style="font-size:1.05rem;">Anowar Creation</div><span class="badge">Exam Portal</span></div></a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="portal.html">Home</a>
+        <a class="nav-pill" href="student-profile.html">Student Profile</a>
+        <a class="nav-pill active" href="registration.html">Registration</a>
+        <a class="nav-pill" href="admit-card.html">Admit Card</a>
+        <a class="nav-pill" href="certificate-verify.html">Certificate Verify</a>
+        <a class="nav-pill admin-btn" href="../exam-admin/dashboard.html">Admin Panel</a>
+        <button class="nav-pill" type="button" onclick="toggleAcTheme()">Theme</button>
+      </nav>
+    </header>
+  <section class="panel-box" style="margin-top:18px;">
+    <h2 style="margin-top:0;">Student Registration</h2>
+    <form id="reg-form" class="form-grid" autocomplete="off">
+      <div class="field"><label>Full Name</label><input type="text" name="full_name" required /></div>
+      <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+      <div class="field"><label>Phone Number</label><input type="tel" name="phone" required /></div>
+      <div class="field"><label>Student Photo (Max 500 KB)</label><input type="file" id="reg-photo-input" accept="image/*" required /></div>
+      <div class="field" style="justify-content:flex-end;"><button class="btn btn-mint" type="submit">Register &amp; Generate ID</button></div>
+    </form>
+    <p id="reg-error" style="color:var(--danger);font-weight:700;margin-top:10px;"></p>
+
+    <div id="reg-success-box" class="hidden" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span>Generated Student ID: <strong id="reg-id-code"></strong></span>
+        <button class="btn btn-sm" type="button" id="copy-student-id-btn">Copy Student ID</button>
+        <button class="btn btn-primary btn-sm" type="button" id="download-id-jpg-btn">Download ID Card (JPG)</button>
+        <span id="copy-confirm-msg" style="color:var(--emerald);font-weight:700;font-size:0.84rem;"></span>
+      </div>
+
+      <div class="id-card-preview" id="id-card-dom">
+        <img id="id-card-img" src="" alt="Student Photo" class="id-card-photo" />
+        <div>
+          <span class="badge">ANOWAR CREATION • STUDENT ID CARD</span>
+          <h3 style="margin:6px 0 6px;" id="id-card-name">—</h3>
+          <p style="margin:2px 0;font-size:0.88rem;"><strong>Student ID:</strong> <code id="id-card-sid">—</code></p>
+          <p style="margin:2px 0;font-size:0.88rem;"><strong>DOB:</strong> <span id="id-card-dob">—</span></p>
+          <p style="margin:2px 0;font-size:0.88rem;"><strong>Phone No:</strong> <span id="id-card-phone">—</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script src="../assets/exam/config-v13.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const MAX_PHOTO_BYTES = 500 * 1024; // 500 KB max limit
+    let uploadedPhotoData = "";
+    let lastCardData = null;
+
+    document.getElementById("reg-photo-input").addEventListener("change", (e) => {
+      const errEl = document.getElementById("reg-error");
+      errEl.textContent = "";
+      const file = e.target.files?.[0];
+      if (!file) { uploadedPhotoData = ""; return; }
+      if (file.size > MAX_PHOTO_BYTES) {
+        errEl.textContent = `Photo size exceeds maximum limit of 500 KB (Selected: ${(file.size / 1024).toFixed(1)} KB).`;
+        e.target.value = "";
+        uploadedPhotoData = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => { uploadedPhotoData = ev.target.result; };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("reg-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById("reg-error");
+      errEl.textContent = "";
+      if (!uploadedPhotoData) {
+        errEl.textContent = "Please upload a valid photo (maximum 500 KB).";
+        return;
+      }
+      const fd = new FormData(e.target);
+      const full_name = String(fd.get("full_name") || "").trim();
+      const dob = fd.get("dob");
+      const phone = String(fd.get("phone") || "").trim();
+      const sb = window.getAcSupabase ? window.getAcSupabase() : null;
+
+      let studentId = "AC2026" + Math.floor(1000 + Math.random() * 9000);
+      if (sb) {
+        try {
+          const { data } = await sb.functions.invoke("student-portal", { body: { action: "register", full_name, dob, phone } });
+          if (data?.student_id) studentId = data.student_id;
+        } catch (_) {}
+      }
+
+      const st = JSON.parse(localStorage.getItem("ac_portal_v13_shared_state") || "{}");
+      st.students = st.students || [];
+      st.students.unshift({ student_id: studentId, full_name, dob, phone, photo_data: uploadedPhotoData, active: true });
+      localStorage.setItem("ac_portal_v13_shared_state", JSON.stringify(st));
+
+      lastCardData = { studentId, full_name, dob, phone, photoData: uploadedPhotoData };
+      document.getElementById("reg-id-code").textContent = studentId;
+      document.getElementById("id-card-name").textContent = full_name;
+      document.getElementById("id-card-sid").textContent = studentId;
+      document.getElementById("id-card-dob").textContent = dob;
+      document.getElementById("id-card-phone").textContent = phone;
+      document.getElementById("id-card-img").src = uploadedPhotoData;
+      document.getElementById("reg-success-box").classList.remove("hidden");
+    });
+
+    document.getElementById("copy-student-id-btn").addEventListener("click", async () => {
+      if (!lastCardData?.studentId) return;
+      try { await navigator.clipboard.writeText(lastCardData.studentId); } catch (_) {
+        const tmp = document.createElement("input"); tmp.value = lastCardData.studentId; document.body.appendChild(tmp); tmp.select(); document.execCommand("copy"); tmp.remove();
+      }
+      document.getElementById("copy-confirm-msg").textContent = "Copied!";
+      setTimeout(() => { document.getElementById("copy-confirm-msg").textContent = ""; }, 2000);
+    });
+
+    document.getElementById("download-id-jpg-btn").addEventListener("click", () => {
+      if (!lastCardData) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 760;
+      canvas.height = 420;
+      const ctx = canvas.getContext("2d");
+
+      // Card background & header
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const grad = ctx.createLinearGradient(0, 0, 760, 0);
+      grad.addColorStop(0, "#0284c7");
+      grad.addColorStop(1, "#7c3aed");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 760, 74);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText("ANOWAR CREATION — STUDENT ID CARD", 28, 46);
+
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(10, 10, 740, 400);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 26px sans-serif";
+      ctx.fillText(lastCardData.full_name, 230, 145);
+
+      ctx.font = "20px sans-serif";
+      ctx.fillText(`Student ID : ${lastCardData.studentId}`, 230, 195);
+      ctx.fillText(`DOB        : ${lastCardData.dob}`, 230, 235);
+      ctx.fillText(`Phone No   : ${lastCardData.phone}`, 230, 275);
+
+      const finishJpgDownload = () => {
+        const link = document.createElement("a");
+        link.download = `${lastCardData.studentId}-ID-Card.jpg`;
+        link.href = canvas.toDataURL("image/jpeg", 0.92);
+        link.click();
+      };
+
+      const img = new Image();
+      img.onload = () => {
+        ctx.drawImage(img, 36, 110, 160, 185);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(36, 110, 160, 185);
+        finishJpgDownload();
+      };
+      img.onerror = finishJpgDownload;
+      img.src = lastCardData.photoData;
+    });
+  });
+</script></body></html>

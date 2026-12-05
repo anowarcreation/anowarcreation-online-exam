@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>Certificate Verification — Anowar Creation</title><link rel="stylesheet" href="../assets/exam/portal-v13.css" /><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
+<body><div class="container">
+    <div class="running-bar no-print">
+      <span class="running-tag">Notice</span>
+      <div class="marquee-track"><div class="marquee-content" id="running-notice-text">Welcome to Anowar Creation Online Exam Portal • Login to Student Profile for Exams, Marks, Certificate No &amp; Question Review • Download Admit Card &amp; Student ID JPG • Verify Certificate</div></div>
+    </div>
+    <header class="navbar no-print">
+      <a class="brand" href="portal.html"><img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" /><div><div style="font-size:1.05rem;">Anowar Creation</div><span class="badge">Exam Portal</span></div></a>
+      <nav class="nav-links">
+        <a class="nav-pill" href="portal.html">Home</a>
+        <a class="nav-pill" href="student-profile.html">Student Profile</a>
+        <a class="nav-pill" href="registration.html">Registration</a>
+        <a class="nav-pill" href="admit-card.html">Admit Card</a>
+        <a class="nav-pill active" href="certificate-verify.html">Certificate Verify</a>
+        <a class="nav-pill admin-btn" href="../exam-admin/dashboard.html">Admin Panel</a>
+        <button class="nav-pill" type="button" onclick="toggleAcTheme()">Theme</button>
+      </nav>
+    </header>
+  <section class="panel-box" style="margin-top:18px;">
+    <div class="no-print">
+      <h2 style="margin-top:0;">Certificate Verification</h2>
+      <form id="cert-form" class="form-grid" autocomplete="off">
+        <div class="field"><label>Certificate Number</label><input type="text" name="certificate_no" id="cert-input" required /></div>
+        <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Verify Certificate</button></div>
+      </form>
+    </div>
+    <div id="cert-area" style="margin-top:16px;"></div>
+  </section>
+</div>
+<script src="../assets/exam/config-v13.js"></script>
+<script>
+  async function checkCert(certNo) {
+    const sb = window.getAcSupabase ? window.getAcSupabase() : null, area = document.getElementById("cert-area");
+    const st = JSON.parse(localStorage.getItem("ac_portal_v13_shared_state") || "{}");
+    let cert = null;
+    if (sb) { const { data } = await sb.functions.invoke("verify-certificate", { body: { certificate_no: certNo } }); cert = data?.certificate; }
+    if (!cert) { cert = (st.certificates || []).find((c) => c.certificate_no.toLowerCase() === certNo.toLowerCase()); }
+    if (!cert) { area.innerHTML = `<p style="color:var(--danger);font-weight:700;">Certificate not found or invalid.</p>`; return; }
+    const stu = (st.students || []).find((s) => String(s.student_id).toLowerCase() === String(cert.student_id).toLowerCase());
+    const photo = stu?.photo_data || cert.photo_data || "../assets/exam/anowar-creation-logo.svg";
+    const qr = window.buildCertQrUrl(cert.certificate_no);
+    area.innerHTML = `<div class="cert-frame"><div class="cert-top"><strong>ANOWAR CREATION ACADEMY</strong><span class="badge">VERIFIED</span></div><div class="cert-main"><img src="${photo}" alt="Student Photo" class="cert-student-photo" /><div><h3 style="margin:0 0 6px;">${cert.student_name}</h3><p style="margin:0 0 4px;">Student ID: <code>${cert.student_id}</code></p><p style="margin:0 0 4px;">Course / Subject: <strong>${cert.subject}</strong> • Grade: <strong>${cert.grade || "Pass"}</strong></p><p style="margin:0;font-size:0.84rem;color:var(--muted);">Certificate No: <code>${cert.certificate_no}</code></p></div><div class="qr-card"><img src="${qr}" alt="QR" /><span style="font-size:0.7rem;font-weight:700;display:block;margin-top:4px;">QR Verify</span></div></div><button class="btn btn-primary no-print" type="button" style="margin-top:14px;" onclick="window.print()">Print / Download Certificate</button></div>`;
+  }
+  document.getElementById("cert-form").addEventListener("submit", (e) => { e.preventDefault(); checkCert(String(new FormData(e.target).get("certificate_no")).trim()); });
+  const qc = new URLSearchParams(window.location.search).get("cert");
+  if (qc) { document.getElementById("cert-input").value = qc; checkCert(qc); }
+</script></body></html>
