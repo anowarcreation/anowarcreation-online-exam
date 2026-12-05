@@ -38,20 +38,20 @@
   </section>
   <section class="home-cards-4 no-print">
     <a class="core-card" href="student-profile.html"><span class="badge">01 • Profile</span><h3>Student Profile</h3><p>Login inside with ID + DOB, small New Registration link below, exams, marks, cert &amp; questions.</p></a>
-    <a class="core-card" href="registration.html"><span class="badge">02 • Register</span><h3>Registration</h3><p>Register with photo (max 500 KB), copy Student ID &amp; download JPG ID card.</p></a>
+    <a class="core-card" href="find-student-id.html"><span class="badge">02 • Find ID</span><h3>Find Student ID</h3><p>Enter Date of Birth &amp; Phone Number to find your Student ID.</p></a>
     <a class="core-card" href="admit-card.html"><span class="badge">03 • Admit</span><h3>Admit Card</h3><p>View &amp; download / print Admit Card with photo.</p></a>
     <a class="core-card" href="certificate-verify.html"><span class="badge">04 • Certificate</span><h3>Certificate Verification</h3><p>Verify certificate number &amp; view certificate with student photo + QR.</p></a>
   </section>
 </div>
-<script src="../assets/exam/config-v14.js"></script>
+<script src="../assets/exam/config-v15.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", async () => {
     const sb = window.getAcSupabase ? window.getAcSupabase() : null;
-    const state = JSON.parse(localStorage.getItem("ac_portal_v14_shared_state") || "null") || { notices: [] };
+    const state = JSON.parse(localStorage.getItem("ac_portal_v15_shared_state") || "null") || { notices: [] };
     if (sb) {
       try {
         const { data } = await sb.from("ac_notices").select("*").order("created_at", { ascending: false });
-        if (data) { state.notices = data; localStorage.setItem("ac_portal_v14_shared_state", JSON.stringify(state)); }
+        if (data) { state.notices = data; localStorage.setItem("ac_portal_v15_shared_state", JSON.stringify(state)); }
       } catch (_) {}
     }
     const notices = state.notices || [];

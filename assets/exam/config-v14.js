@@ -1,6 +1,6 @@
 window.AC_CONFIG = {
   SUPABASE_URL: "https://tlsrvyqyhonnrlcdmlzo.supabase.co",
-  SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRsc3J2eXF5aG9ubnJsY2RtbHpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA3NjM3MDMsImV4cCI6MjEwNjMzOTcwM30.Vp-9sfJwcIhwPMFgQ5MjV0qbKSJQmzhB7btF92OY7oY"
+  SUPABASE_ANON_KEY: ""
 };
 
 window.getAcSupabase = function () {

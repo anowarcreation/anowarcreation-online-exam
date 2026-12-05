@@ -30,7 +30,7 @@
     <div id="admit-area" style="margin-top:16px;"></div>
   </section>
 </div>
-<script src="../assets/exam/config-v14.js"></script>
+<script src="../assets/exam/config-v15.js"></script>
 <script>
   document.getElementById("admit-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -38,7 +38,7 @@
     const sb = window.getAcSupabase ? window.getAcSupabase() : null, area = document.getElementById("admit-area");
     let student = null;
     if (sb) { const { data } = await sb.functions.invoke("student-portal", { body: { action: "admit_card", student_id: sid, dob } }); student = data?.student; }
-    else { const st = JSON.parse(localStorage.getItem("ac_portal_v14_shared_state") || "{}"); student = (st.students || []).find((s) => s.student_id.toLowerCase() === sid.toLowerCase() && s.dob === dob); }
+    else { const st = JSON.parse(localStorage.getItem("ac_portal_v15_shared_state") || "{}"); student = (st.students || []).find((s) => s.student_id.toLowerCase() === sid.toLowerCase() && s.dob === dob); }
     if (!student) { area.innerHTML = `<p style="color:var(--danger);font-weight:700;">No student found with this Student ID &amp; DOB.</p>`; return; }
     const photo = student.photo_data || "../assets/exam/anowar-creation-logo.svg";
     area.innerHTML = `<div class="admit-box"><div class="admit-top-grid"><div><h3 style="margin-top:0;">Anowar Creation — Official Admit Card</h3><p><strong>Candidate Name:</strong> ${student.full_name}</p><p><strong>Student ID:</strong> <code>${student.student_id}</code> &nbsp;|&nbsp; <strong>DOB:</strong> ${student.dob}</p><p><strong>Phone No:</strong> ${student.phone || "-"}</p></div><img src="${photo}" alt="Photo" class="student-avatar" style="width:96px;height:110px;" /></div><button class="btn btn-primary no-print" type="button" style="margin-top:14px;" onclick="window.print()">Download / Print Admit Card</button></div>`;

@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const sb = window.getAcSupabase ? window.getAcSupabase() : null;
-  const storeKey = "ac_portal_v14_shared_state";
+  const storeKey = "ac_portal_v15_shared_state";
   const state = JSON.parse(localStorage.getItem(storeKey) || "{}");
   const session = JSON.parse(sessionStorage.getItem("ac_exam_session") || "null");
 

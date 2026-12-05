@@ -28,7 +28,7 @@
     </form>
     <p id="sp-login-msg" style="color:var(--danger);font-weight:700;margin-top:8px;"></p>
     <div style="margin-top:10px;font-size:0.84rem;color:var(--muted);">
-      Don't have a Student ID? <a href="registration.html" style="color:var(--primary);font-weight:700;text-decoration:none;">New Registration</a>
+      Forgot Student ID? <a href="find-student-id.html" style="color:var(--primary);font-weight:700;text-decoration:none;">Find Student ID</a>
     </div>
   </section>
 
@@ -90,11 +90,11 @@
     </section>
   </div>
 </div>
-<script src="../assets/exam/config-v14.js"></script>
+<script src="../assets/exam/config-v15.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     const sb = window.getAcSupabase ? window.getAcSupabase() : null;
-    const state = JSON.parse(localStorage.getItem("ac_portal_v14_shared_state") || "{}");
+    const state = JSON.parse(localStorage.getItem("ac_portal_v15_shared_state") || "{}");
     let studentObj = null, attemptsList = [], certsList = [], questionsList = state.questions || [], examsList = state.exams || [];
 
     window.switchProfileTab = (tabId) => {

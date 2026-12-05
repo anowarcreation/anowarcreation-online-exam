@@ -50,7 +50,7 @@
     </div>
   </section>
 </div>
-<script src="../assets/exam/config-v14.js"></script>
+<script src="../assets/exam/config-v15.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     const MAX_PHOTO_BYTES = 500 * 1024; // 500 KB max limit
@@ -95,10 +95,10 @@
         } catch (_) {}
       }
 
-      const st = JSON.parse(localStorage.getItem("ac_portal_v14_shared_state") || "{}");
+      const st = JSON.parse(localStorage.getItem("ac_portal_v15_shared_state") || "{}");
       st.students = st.students || [];
       st.students.unshift({ student_id: studentId, full_name, dob, phone, photo_data: uploadedPhotoData, active: true });
-      localStorage.setItem("ac_portal_v14_shared_state", JSON.stringify(st));
+      localStorage.setItem("ac_portal_v15_shared_state", JSON.stringify(st));
 
       lastCardData = { studentId, full_name, dob, phone, photoData: uploadedPhotoData };
       document.getElementById("reg-id-code").textContent = studentId;
