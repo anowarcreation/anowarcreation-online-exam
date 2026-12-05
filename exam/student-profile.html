@@ -90,11 +90,11 @@
     </section>
   </div>
 </div>
-<script src="../assets/exam/config-v13.js"></script>
+<script src="../assets/exam/config-v14.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     const sb = window.getAcSupabase ? window.getAcSupabase() : null;
-    const state = JSON.parse(localStorage.getItem("ac_portal_v13_shared_state") || "{}");
+    const state = JSON.parse(localStorage.getItem("ac_portal_v14_shared_state") || "{}");
     let studentObj = null, attemptsList = [], certsList = [], questionsList = state.questions || [], examsList = state.exams || [];
 
     window.switchProfileTab = (tabId) => {

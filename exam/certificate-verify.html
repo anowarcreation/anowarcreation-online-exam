@@ -29,11 +29,11 @@
     <div id="cert-area" style="margin-top:16px;"></div>
   </section>
 </div>
-<script src="../assets/exam/config-v13.js"></script>
+<script src="../assets/exam/config-v14.js"></script>
 <script>
   async function checkCert(certNo) {
     const sb = window.getAcSupabase ? window.getAcSupabase() : null, area = document.getElementById("cert-area");
-    const st = JSON.parse(localStorage.getItem("ac_portal_v13_shared_state") || "{}");
+    const st = JSON.parse(localStorage.getItem("ac_portal_v14_shared_state") || "{}");
     let cert = null;
     if (sb) { const { data } = await sb.functions.invoke("verify-certificate", { body: { certificate_no: certNo } }); cert = data?.certificate; }
     if (!cert) { cert = (st.certificates || []).find((c) => c.certificate_no.toLowerCase() === certNo.toLowerCase()); }
