@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Control Center v6.0 — Anowar Creation</title>
+  <link rel="stylesheet" href="../assets/exam/portal-v6.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="navbar">
+      <div class="brand">
+        <span>Anowar Creation Admin</span>
+        <span class="badge" id="db-mode-badge">Connecting...</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-sm" type="button" id="sync-db-btn">Refresh Live Data</button>
+        <a class="btn" href="../exam/portal.html">Student Portal</a>
+        <button class="btn" type="button" onclick="toggleAcTheme()">Theme</button>
+        <button class="btn btn-danger btn-sm hidden" type="button" id="admin-logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <!-- Live Admin Sign-In Box (Shown when Supabase is connected and user is not logged in) -->
+    <section id="admin-login-box" class="panel-box hidden" style="max-width:460px;margin:28px auto;">
+      <h2>Admin Sign In (Supabase)</h2>
+      <p style="font-size:0.86rem;color:var(--muted);">Sign in with your authorized Admin account to load all students, exams, results & notices.</p>
+      <form id="admin-login-form" class="form-grid">
+        <div class="field"><label>Admin Email</label><input type="email" name="email" required /></div>
+        <div class="field"><label>Password</label><input type="password" name="password" required /></div>
+        <div class="field"><button class="btn btn-primary" type="submit">Sign In</button></div>
+      </form>
+      <p id="admin-login-msg" style="color:var(--danger);font-size:0.88rem;"></p>
+    </section>
+
+    <div id="admin-main-workspace">
+      <div class="stats-row" style="margin-top:18px;">
+        <div class="stat-card"><span>Exams & Sets</span><h3 id="stat-exams">0</h3></div>
+        <div class="stat-card"><span>Question Bank</span><h3 id="stat-questions">0</h3></div>
+        <div class="stat-card"><span>All Students</span><h3 id="stat-students">0</h3></div>
+        <div class="stat-card"><span>Exam Attempts</span><h3 id="stat-attempts">0</h3></div>
+        <div class="stat-card"><span>Certificates</span><h3 id="stat-certs">0</h3></div>
+        <div class="stat-card"><span>Notices</span><h3 id="stat-notices">0</h3></div>
+      </div>
+
+      <div class="admin-shell">
+        <aside class="sidebar">
+          <button class="side-btn active" data-tab="tab-students">1. All Students & Profile Manager</button>
+          <button class="side-btn" data-tab="tab-exams">2. Exam & Question Set Control</button>
+          <button class="side-btn" data-tab="tab-questions">3. Question Bank & Bulk Import</button>
+          <button class="side-btn" data-tab="tab-attempts">4. Results, Analytics & Erase</button>
+          <button class="side-btn" data-tab="tab-certificates">5. Certificate Admin</button>
+          <button class="side-btn" data-tab="tab-notices">6. Notice Board (With Image)</button>
+          <button class="side-btn" data-tab="tab-special">7. Special Exam & Security</button>
+        </aside>
+
+        <main>
+          <!-- TAB 1: Complete Student Registry & Full Profile Management -->
+          <section id="tab-students" class="panel-box tab-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <div>
+                <h2 style="margin:0;">All Registered Students & Profile Manager</h2>
+                <p style="margin:4px 0 0;font-size:0.85rem;color:var(--muted);">View every registered student from Supabase, edit profile details, block/unblock, or inspect full exam/certificate history.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" type="button" id="open-add-student-btn">+ Add New Student</button>
+                <button class="btn btn-success btn-sm" type="button" id="export-students-csv">Export CSV</button>
+              </div>
+            </div>
+
+            <div class="form-grid" style="margin-top:14px;">
+              <div class="field"><input type="text" id="student-search-input" placeholder="Search by Student ID, Name, Phone, or Email..." /></div>
+              <div class="field">
+                <select id="student-status-filter">
+                  <option value="all">All Statuses</option>
+                  <option value="active">Active / Verified Only</option>
+                  <option value="blocked">Blocked / Inactive Only</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Full Name</th>
+                    <th>DOB</th>
+                    <th>Phone / Email</th>
+                    <th>Attempts</th>
+                    <th>Status</th>
+                    <th>Profile Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="students-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- TAB 2: Exam & Question Set Management -->
+          <section id="tab-exams" class="panel-box tab-section hidden">
+            <h2>Exam & Question Set Control</h2>
+            <form id="form-exam-save" class="form-grid">
+              <input type="hidden" name="edit_id" value="" />
+              <div class="field"><label>Exam Title</label><input type="text" name="title" placeholder="e.g. Biology Set 1" required /></div>
+              <div class="field"><label>Subject</label><input type="text" name="subject" placeholder="e.g. Biology" required /></div>
+              <div class="field"><label>Set Number</label><input type="number" name="set_number" min="1" value="1" required /></div>
+              <div class="field"><label>Exam Code</label><input type="text" name="exam_code" placeholder="e.g. BIO-SET1" required /></div>
+              <div class="field"><label>Duration (Minutes)</label><input type="number" name="duration_minutes" min="1" value="30" required /></div>
+              <div class="field"><label>Pass Percentage (%)</label><input type="number" name="pass_percent" min="1" max="100" value="40" required /></div>
+              <div class="field"><label>Negative Marks / Wrong</label><input type="number" step="0.25" min="0" name="negative_mark" value="0" /></div>
+              <div class="field"><label>Status</label>
+                <select name="is_active">
+                  <option value="true">Published (Live)</option>
+                  <option value="false">Draft (Hidden)</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column:1/-1;"><label>Instructions</label><textarea name="instructions" rows="2"></textarea></div>
+              <div class="field"><button class="btn btn-primary" type="submit" id="exam-save-btn">Save Exam Set</button></div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Subject / Set</th><th>Title</th><th>Code</th><th>Time / Pass</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="exams-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- TAB 3: Question Bank & Bulk Import -->
+          <section id="tab-questions" class="panel-box tab-section hidden">
+            <h2>Question Bank & Bulk Import</h2>
+            <form id="form-question-save" class="form-grid">
+              <input type="hidden" name="edit_id" value="" />
+              <div class="field"><label>Target Exam / Set</label><select name="exam_id" id="q-exam-select" required></select></div>
+              <div class="field"><label>Chapter / Topic</label><input type="text" name="chapter" /></div>
+              <div class="field"><label>Correct Option</label>
+                <select name="correct_option">
+                  <option value="A">Option A</option>
+                  <option value="B">Option B</option>
+                  <option value="C">Option C</option>
+                  <option value="D">Option D</option>
+                </select>
+              </div>
+              <div class="field" style="grid-column:1/-1;"><label>Question Text</label><textarea name="question_text" rows="2" required></textarea></div>
+              <div class="field"><label>Option A</label><input type="text" name="option_a" required /></div>
+              <div class="field"><label>Option B</label><input type="text" name="option_b" required /></div>
+              <div class="field"><label>Option C</label><input type="text" name="option_c" required /></div>
+              <div class="field"><label>Option D</label><input type="text" name="option_d" required /></div>
+              <div class="field" style="grid-column:1/-1;"><label>Explanation</label><input type="text" name="explanation" /></div>
+              <div class="field"><button class="btn btn-primary" type="submit" id="q-save-btn">Save Question</button></div>
+            </form>
+
+            <hr style="border:none;border-top:1px solid var(--border);margin:18px 0;" />
+            <h3>Bulk Import (Question | Option A | Option B | Option C | Option D | Correct Option | Chapter | Explanation)</h3>
+            <div class="field"><textarea id="bulk-questions-input" rows="4" placeholder="Paste Excel or CSV rows..."></textarea></div>
+            <button class="btn btn-primary" type="button" id="bulk-import-btn" style="margin-top:10px;">Import Questions</button>
+
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>Question</th><th>Ans</th><th>Chapter</th><th>Actions</th></tr></thead>
+                <tbody id="questions-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- TAB 4: Results & Erase History -->
+          <section id="tab-attempts" class="panel-box tab-section hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h2 style="margin:0;">Exam Results & Attempt History</h2>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-success btn-sm" type="button" id="export-results-csv">Export CSV</button>
+                <button class="btn btn-danger btn-sm" type="button" id="erase-selected-btn">Erase Selected</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th><input type="checkbox" id="select-all-attempts" /></th><th>Student ID</th><th>Name</th><th>Exam / Set</th><th>Score</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="attempts-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- TAB 5: Certificate Admin -->
+          <section id="tab-certificates" class="panel-box tab-section hidden">
+            <h2>Certificate Issuance & Verification Control</h2>
+            <form id="form-cert-issue" class="form-grid">
+              <div class="field"><label>Certificate No</label><input type="text" name="certificate_no" placeholder="AC-CERT-2026-001" required /></div>
+              <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
+              <div class="field"><label>Student Name</label><input type="text" name="student_name" required /></div>
+              <div class="field"><label>Subject / Course</label><input type="text" name="subject" required /></div>
+              <div class="field"><label>Grade / Percentage</label><input type="text" name="grade" placeholder="A+ (92%)" required /></div>
+              <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Issue Certificate</button></div>
+            </form>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Certificate No</th><th>Student ID</th><th>Name</th><th>Subject</th><th>Grade</th><th>Action</th></tr></thead>
+                <tbody id="certs-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- TAB 6: Notice Board WITH IMAGE UPLOAD & URL SUPPORT -->
+          <section id="tab-notices" class="panel-box tab-section hidden">
+            <h2>Notice Board & Live Ticker (With Image Attachment)</h2>
+            <form id="form-notice-save" class="form-grid">
+              <div class="field"><label>Notice Title</label><input type="text" name="title" required /></div>
+              <div class="field"><label>Category</label>
+                <select name="category">
+                  <option value="Exam Schedule">Exam Schedule</option>
+                  <option value="Result">Result</option>
+                  <option value="Admit Card">Admit Card</option>
+                  <option value="Urgent">Urgent</option>
+                </select>
+              </div>
+              <div class="field"><label>Pin to Top Ticker?</label>
+                <select name="pin_ticker">
+                  <option value="true">Yes — Show on Portal Ticker</option>
+                  <option value="false">No — Notice Board Only</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Upload Notice Image (Optional)</label>
+                <input type="file" id="notice-image-file" accept="image/*" />
+              </div>
+              <div class="field">
+                <label>Or Direct Image URL (Optional)</label>
+                <input type="url" name="image_url" placeholder="https://..." />
+              </div>
+              <div class="field" style="grid-column:1/-1;"><label>Notice Description</label><textarea name="body" rows="2" required></textarea></div>
+              <div class="field"><button class="btn btn-primary" type="submit">Publish Notice</button></div>
+            </form>
+            <div id="admin-notices-grid" class="notice-card-grid"></div>
+          </section>
+
+          <!-- TAB 7: Special Exam & Anti-Cheat Controls -->
+          <section id="tab-special" class="panel-box tab-section hidden">
+            <h2>Special Exam Banner & Security Rules</h2>
+            <form id="form-special-save" class="form-grid">
+              <div class="field"><label>Special Exam Banner Title</label><input type="text" name="banner_title" placeholder="e.g. All-Bengal Scholarship Test 2026" /></div>
+              <div class="field"><label>Special Exam Code</label><input type="text" name="banner_code" placeholder="e.g. SCHOLAR-2026" /></div>
+              <div class="field"><label>Show Banner on Portal?</label>
+                <select name="banner_active">
+                  <option value="true">Yes — Visible on Portal</option>
+                  <option value="false">No — Hidden</option>
+                </select>
+              </div>
+              <div class="field"><label>Max Tab Switches Allowed</label><input type="number" name="max_tab_switches" min="1" max="10" value="3" /></div>
+              <div class="field"><label>Shuffle Questions?</label>
+                <select name="shuffle_questions">
+                  <option value="true">Enabled</option>
+                  <option value="false">Disabled</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Save Settings</button></div>
+            </form>
+          </section>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <!-- Student Full Profile Edit & History Modal -->
+  <div id="student-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h2 style="margin:0;" id="modal-student-title">Student Profile</h2>
+        <button class="btn btn-sm" type="button" id="close-student-modal">Close</button>
+      </div>
+      <form id="form-student-profile" class="form-grid" style="margin-top:14px;">
+        <input type="hidden" name="is_new" value="false" />
+        <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
+        <div class="field"><label>Full Name</label><input type="text" name="full_name" required /></div>
+        <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
+        <div class="field"><label>Phone Number</label><input type="tel" name="phone" required /></div>
+        <div class="field"><label>Email (Optional)</label><input type="email" name="email" /></div>
+        <div class="field"><label>Account Status</label>
+          <select name="active">
+            <option value="true">Active / Verified</option>
+            <option value="false">Blocked / Suspended</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column:1/-1;"><label>Address / Notes</label><input type="text" name="address" placeholder="Village / City / Institution" /></div>
+        <div class="field" style="grid-column:1/-1;display:flex;flex-direction:row;gap:10px;">
+          <button class="btn btn-primary" type="submit">Save Student Profile</button>
+          <button class="btn btn-danger" type="button" id="delete-student-btn">Delete Student</button>
+        </div>
+      </form>
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <h3 style="margin:0 0 8px;">Exam Attempts & Certificates for This Student</h3>
+      <div id="modal-student-history" style="font-size:0.88rem;"></div>
+    </div>
+  </div>
+
+  <script src="../assets/exam/config-v6.js"></script>
+  <script src="../assets/exam/admin-dashboard-v6.js"></script>
+</body>
+</html>

@@ -1,25 +1,47 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
-const cors={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS"};
-const out=(data:unknown,status=200)=>new Response(JSON.stringify(data),{status,headers:{...cors,"Content-Type":"application/json","Cache-Control":"no-store"}});
-const clean=(v:unknown,n=120)=>String(v??"").trim().slice(0,n);
-const normPhone=(v:unknown)=>clean(v,20).replace(/[\s()-]/g,"");
-Deno.serve(async req=>{if(req.method==="OPTIONS")return new Response("ok",{headers:cors});if(req.method!=="POST")return out({error:"POST requests only."},405);
-try{const url=Deno.env.get("SUPABASE_URL"),key=Deno.env.get("EXAM_SUPABASE_KEY");if(!url||!key)return out({error:"Server configuration is incomplete."},500);const db=createClient(url,key);const b=await req.json();const requestedAction=clean(b.action,30);const action=({"find-history":"history","exam-history":"history","get-history":"history","single-result":"result","get-result":"result"} as Record<string,string>)[requestedAction]||requestedAction;
-if(action==="register"){const name=clean(b.name,100),dob=clean(b.dob,10),phone=normPhone(b.phone);if(!name||!/^\d{4}-\d{2}-\d{2}$/.test(dob)||phone.replace(/\D/g,"").length<10)return out({error:"Enter your full name, valid DOB, and a valid phone number."},400);const {data:existing,error:findErr}=await db.from("ac_student_registry").select("student_id").eq("phone",phone).maybeSingle();if(findErr)throw findErr;if(existing)return out({error:"This phone number is already registered. Use Find Unique ID instead."},409);let studentId="";for(let i=0;i<5;i++){studentId=`ACSTU-${crypto.randomUUID().replace(/-/g,"").slice(0,8).toUpperCase()}`;const {data:dupe,error:de}=await db.from("ac_student_registry").select("id").eq("student_id",studentId).maybeSingle();if(de)throw de;if(!dupe)break;studentId="";}if(!studentId)throw Error("Could not generate Student ID. Please retry.");const {error}=await db.from("ac_student_registry").insert({student_id:studentId,full_name:name,dob,phone});if(error){if(error.code==="23505")return out({error:"This phone number is already registered. Use Find Unique ID instead."},409);throw error;}return out({studentId});}
-if(action==="find-id"){const dob=clean(b.dob,10),phone=normPhone(b.phone);if(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||phone.replace(/\D/g,"").length<10)return out({error:"Enter your registered phone number and DOB."},400);const {data,error}=await db.from("ac_student_registry").select("student_id").eq("phone",phone).eq("dob",dob).maybeSingle();if(error)throw error;if(!data)return out({error:"No matching registration found. Check the phone number and DOB."},404);return out({studentId:data.student_id});}
-if(action==="list-exams"){const {data,error}=await db.from("ac_exams").select("id,title,subject,created_at").eq("is_published",true).order("created_at",{ascending:false});if(error)throw error;return out({exams:(data||[]).map(x=>({id:x.id,title:x.title,subject:x.subject}))});}
-if(action==="admit-card"){const studentId=clean(b.studentId,40),dob=clean(b.dob,10),examId=clean(b.examId,60);if(!studentId||!/^\d{4}-\d{2}-\d{2}$/.test(dob)||!examId)return out({error:"Enter Student ID, DOB, and choose an examination."},400);const {data:student,error:se}=await db.from("ac_student_registry").select("student_id,full_name,dob").eq("student_id",studentId).eq("dob",dob).maybeSingle();if(se)throw se;if(!student)return out({error:"Student ID and DOB did not match."},404);const {data:exam,error:ee}=await db.from("ac_exams").select("id,title,subject,exam_code,duration_minutes,instructions,is_published").eq("id",examId).maybeSingle();if(ee)throw ee;if(!exam||!exam.is_published)return out({error:"This examination is not currently available for admit cards."},404);if(!exam.exam_code)return out({error:"Admin must configure a displayable exam code for this examination."},409);return out({admitCard:{name:student.full_name,dob:student.dob,studentId:student.student_id,subject:exam.subject||exam.title,examCode:exam.exam_code,instructions:exam.instructions||`Duration: ${exam.duration_minutes} minutes. Enter the Student ID and Exam Code on the Enter Examination page. Follow all instructions shown before starting.`}});}
-if(action==="result" || action==="history"){
- const studentId=clean(b.studentId,40);
- let studentQuery=db.from("ac_student_registry").select("student_id,full_name,dob,phone").eq("student_id",studentId);
- if(action==="history"){const dob=clean(b.dob,10),phone=normPhone(b.phone);if(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||phone.replace(/\D/g,"").length<10)return out({error:"Enter Student ID, registered phone and DOB."},400);studentQuery=studentQuery.eq("dob",dob).eq("phone",phone);}
- const {data:student,error:se}=await studentQuery.maybeSingle();if(se)throw se;if(!student)return out({error:action==="history"?"Student ID, registered phone and DOB did not match.":"Student ID not found."},404);
- let aq=db.from("ac_exam_attempts").select("id,exam_id,started_at,submitted_at,status,score,correct_count,wrong_count,unanswered_count,certificate_no,roll_number").eq("roll_number",studentId).order("started_at",{ascending:false}).limit(100);
- if(action==="result"){const code=clean(b.examCode,80);if(!code)return out({error:"Enter Exam Code."},400);const {data:exam,error:xe}=await db.from("ac_exams").select("id,title,subject,exam_code,set_number").eq("exam_code",code).maybeSingle();if(xe)throw xe;if(!exam)return out({error:"Exam Code was not found."},404);aq=aq.eq("exam_id",exam.id);}
- const {data:attempts,error:ae}=await aq;if(ae)throw ae;
- const ids=[...new Set((attempts||[]).map(a=>a.exam_id))];let exams:any[]=[];if(ids.length){const {data,error}=await db.from("ac_exams").select("id,title,subject,exam_code,set_number,positive_marks,negative_marks").in("id",ids);if(error)throw error;exams=data||[];}const emap=new Map(exams.map(x=>[x.id,x]));const results:any[]=[];
- for(const a of (attempts||[])){const ex=emap.get(a.exam_id);const {data:qs,error:qe}=await db.from("ac_exam_questions").select("id,question_text,options,correct_option,chapter,explanation,sort_order").eq("exam_id",a.exam_id).order("sort_order",{ascending:true});if(qe)throw qe;const {data:ans,error:ane}=await db.from("ac_exam_answers").select("question_id,selected_option").eq("attempt_id",a.id);if(ane)throw ane;const amap=new Map((ans||[]).map(x=>[x.question_id,x.selected_option]));const questions=(qs||[]).map((q,i)=>{const chosen=amap.has(q.id)?amap.get(q.id):null;const correct=Number(q.correct_option);const status=chosen===null?"Unanswered":Number(chosen)===correct?"Correct":"Wrong";return {number:i+1,questionId:q.id,question:q.question_text,chapter:q.chapter||"",options:Array.isArray(q.options)?q.options:[],yourAnswer:chosen===null?null:Number(chosen),correctAnswer:correct,status,marks:status==="Correct"?Number(ex?.positive_marks??4):status==="Wrong"?-Number(ex?.negative_marks??1):0,explanation:q.explanation||""};});results.push({id:a.id,subject:ex?.subject||ex?.title||"Examination",title:ex?.title||"Examination",examCode:ex?.exam_code||"",setNumber:ex?.set_number??1,date:a.submitted_at||a.started_at,score:a.score,status:a.status,correctCount:a.correct_count,wrongCount:a.wrong_count,unansweredCount:a.unanswered_count,certificateNo:a.certificate_no,questions});}
- return out({student:{name:student.full_name,studentId:student.student_id,dob:student.dob,phone:student.phone},results});
-}
-return out({error:"Unknown action."},400);
-}catch(e){console.error("student-portal error",e);return out({error:"Unable to complete this request. Please retry or contact the administrator."},500);}});
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type" };
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const url = Deno.env.get("SUPABASE_URL")!;
+    const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("EXAM_SUPABASE_KEY")!;
+    const admin = createClient(url, service);
+    const body = await req.json();
+
+    if (body.action === "register") {
+      const student_id = "AC2026" + Math.floor(1000 + Math.random() * 9000);
+      const { error } = await admin.from("ac_student_registry").insert({
+        student_id,
+        full_name: body.full_name,
+        dob: body.dob,
+        phone: body.phone,
+        email: body.email || null,
+        is_active: true
+      });
+      if (error) throw error;
+      return new Response(JSON.stringify({ ok: true, student_id }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
+    if (body.action === "find_id") {
+      const { data } = await admin.from("ac_student_registry").select("student_id, full_name").eq("dob", body.dob).eq("phone", body.phone);
+      const match = (data || []).find((s) => String(s.full_name).trim().toLowerCase() === String(body.full_name).trim().toLowerCase());
+      return new Response(JSON.stringify({ student_id: match?.student_id || null }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
+    if (body.action === "admit_card") {
+      const { data: student } = await admin.from("ac_student_registry").select("*").eq("student_id", body.student_id).eq("dob", body.dob).maybeSingle();
+      return new Response(JSON.stringify({ student }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
+    if (body.action === "results") {
+      const { data: student } = await admin.from("ac_student_registry").select("student_id").eq("student_id", body.student_id).eq("dob", body.dob).maybeSingle();
+      if (!student) return new Response(JSON.stringify({ attempts: [] }), { headers: { ...cors, "Content-Type": "application/json" } });
+      const { data: attempts } = await admin.from("ac_exam_attempts").select("*").eq("student_id", body.student_id).order("created_at", { ascending: false });
+      return new Response(JSON.stringify({ attempts: attempts || [] }), { headers: { ...cors, "Content-Type": "application/json" } });
+    }
+
+    return new Response(JSON.stringify({ error: "Unknown action" }), { status: 400, headers: cors });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: String(e) }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
+  }
+});
