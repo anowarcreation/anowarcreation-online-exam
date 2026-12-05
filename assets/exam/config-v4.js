@@ -1,9 +1,7 @@
-// Anowar Creation Exam Portal v4.0 Configuration
 window.AC_CONFIG = {
   SUPABASE_URL: "YOUR_SUPABASE_URL",
   SUPABASE_ANON_KEY: "YOUR_SUPABASE_ANON_KEY"
 };
-
 (function initTheme() {
   const saved = localStorage.getItem("ac_theme") || "light";
   document.documentElement.setAttribute("data-theme", saved);
