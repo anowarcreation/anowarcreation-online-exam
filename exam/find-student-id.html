@@ -4,32 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Find Student ID — Anowar Creation</title>
-  <link rel="stylesheet" href="../assets/exam/portal-v2.css" />
+  <link rel="stylesheet" href="../assets/exam/portal-v4.css" />
 </head>
 <body>
   <div class="container">
     <header class="navbar">
-      <a class="brand" href="portal.html"><span>Anowar Creation</span><span class="brand-badge">Find ID</span></a>
+      <a class="brand" href="portal.html"><span>Anowar Creation</span><span class="badge">Find Student ID</span></a>
       <a class="btn" href="portal.html">Back to Portal</a>
     </header>
-    <section class="panel-box">
+    <section class="panel-box" style="margin-top:18px;">
       <h2>Find Your Student ID</h2>
       <form id="find-id-form" class="form-grid" autocomplete="off">
-        <div class="field"><label>Registered Name</label><input type="text" name="name" required /></div>
+        <div class="field"><label>Registered Full Name</label><input type="text" name="name" required /></div>
         <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
         <div class="field"><label>Phone Number</label><input type="tel" name="phone" required /></div>
-        <div class="field" style="justify-content:flex-end;">
-          <button class="btn btn-primary" type="submit">Search Student ID</button>
-        </div>
+        <div class="field" style="justify-content:flex-end;"><button class="btn btn-primary" type="submit">Recover Student ID</button></div>
       </form>
-      <div id="find-id-result" style="margin-top:14px;"></div>
+      <div id="find-id-out" style="margin-top:14px;"></div>
     </section>
   </div>
-  <script src="../assets/exam/config-v2.js"></script>
+  <script src="../assets/exam/config-v4.js"></script>
   <script>
     document.getElementById("find-id-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      document.getElementById("find-id-result").textContent = "Connect to student-portal Edge Function to fetch matching Student ID.";
+      const fd = new FormData(e.target);
+      const name = String(fd.get("name") || "").trim().toLowerCase();
+      const dob = fd.get("dob");
+      const phone = String(fd.get("phone") || "").trim();
+      const st = JSON.parse(localStorage.getItem("ac_portal_v4_shared_state") || "{}");
+      const found = (st.students || []).find((s) => s.full_name.trim().toLowerCase() === name && s.dob === dob && s.phone === phone);
+      document.getElementById("find-id-out").innerHTML = found
+        ? `<p style="color:var(--success);font-weight:700;">Your Student ID is: <code>${found.student_id}</code></p>`
+        : `<p style="color:var(--danger);">No matching record found. Please check your details.</p>`;
     });
   </script>
 </body>
