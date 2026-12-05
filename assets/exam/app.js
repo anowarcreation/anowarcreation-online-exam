@@ -121,6 +121,9 @@
         'button[type="submit"]'
       );
 
+      const studentName =
+        $("#studentName")?.value.trim() || "";
+
       const studentId =
         $("#studentId")?.value.trim() || "";
 
@@ -129,10 +132,10 @@
 
       if (errorBox) errorBox.textContent = "";
 
-      if (!studentId || !examCode) {
+      if (!studentName || !studentId || !examCode) {
         if (errorBox) {
           errorBox.textContent =
-            "Enter your Student ID and Exam Code.";
+            "Please complete all fields.";
         }
         return;
       }
@@ -146,6 +149,7 @@
 
       try {
         const data = await callFunction(START_URL, {
+          studentName,
           studentId,
           rollNumber: studentId,
           examCode
@@ -164,11 +168,9 @@
 
         setState({
           student: {
-            name: data.student?.name || data.student?.full_name || "Registered Student",
+            name: studentName,
             roll: studentId,
-            studentId,
-            dob: data.student?.dob || "",
-            phone: data.student?.phone || ""
+            studentId
           },
           attempt: data.attempt,
           exam: data.exam,
@@ -219,7 +221,7 @@
 
     if (greeting) {
       greeting.textContent =
-        `Student: ${state.student.name} • DOB: ${state.student.dob || "—"} • Student ID: ${state.student.studentId} • Registered Phone: ${state.student.phone || "—"}`;
+        `Student: ${state.student.name} • Roll: ${state.student.roll}`;
     }
     const duration = Number(state.exam?.duration_minutes || 30);
     const totalQuestions = state.questions.length;
@@ -264,18 +266,7 @@
       return;
     }
 
-    // The exam header must reflect the subject selected in Admin, not a hard-coded Biology label.
-    const subjectLabel = String(state.exam?.subject || state.exam?.title || "Online").trim();
-    const headerPill = document.querySelector(".topbar .pill");
-    if (headerPill) headerPill.textContent = `${subjectLabel} Examination`;
-    document.title = `${subjectLabel} Examination | Anowar Creation`;
-
     const questions = state.questions;
-    const details = document.createElement("section");
-    details.className = "student-exam-identity";
-    details.innerHTML = `<strong>${escapeHtml(state.student.name || "Registered Student")}</strong><span>DOB: ${escapeHtml(state.student.dob || "—")}</span><span>Student ID: ${escapeHtml(state.student.studentId || state.student.roll || "—")}</span><span>Registered Phone: ${escapeHtml(state.student.phone || "—")}</span>`;
-    const shell = document.querySelector(".exam-shell");
-    if (shell) shell.parentNode.insertBefore(details, shell);
 
     const durationSeconds = Math.max(
       60,
