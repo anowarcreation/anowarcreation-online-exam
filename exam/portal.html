@@ -55,10 +55,16 @@
       } catch (_) {}
     }
     const notices = state.notices || [];
+    const customTicker = (localStorage.getItem("ac_custom_running_ticker") || "").trim();
     document.getElementById("notice-count-badge").textContent = String(notices.length);
-    if (notices.length) document.getElementById("running-notice-text").textContent = notices.map((n) => `★ ${n.title}: ${n.body}`).join("   •   ");
+    if (customTicker) {
+      document.getElementById("running-notice-text").textContent = customTicker;
+    } else if (notices.length) {
+      const tickerItems = notices.map((n) => [n.title, n.body].filter(Boolean).join(": ")).filter(Boolean);
+      if (tickerItems.length) document.getElementById("running-notice-text").textContent = tickerItems.map((t) => "★ " + t).join("   •   ");
+    }
     document.getElementById("home-notice-list").innerHTML = notices.length
-      ? notices.map((n) => `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);"><strong>${n.title}</strong><p style="margin:4px 0 0;font-size:0.84rem;color:var(--muted);">${n.body}</p>${n.image_url ? `<img src="${n.image_url}" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;margin-top:8px;" />` : ""}${n.video_url ? `<video src="${n.video_url}" controls style="width:100%;max-height:150px;border-radius:8px;margin-top:8px;"></video>` : ""}</div>`).join("")
+      ? notices.map((n) => `<div style="padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);">${n.title ? `<strong>${n.title}</strong>` : ""}${n.body ? `<p style="margin:4px 0 0;font-size:0.84rem;color:var(--muted);">${n.body}</p>` : ""}${n.image_url ? `<img src="${n.image_url}" style="width:100%;max-height:190px;object-fit:cover;border-radius:8px;margin-top:6px;" />` : ""}${n.video_url ? `<video src="${n.video_url}" controls style="width:100%;max-height:200px;border-radius:8px;margin-top:6px;background:#000;"></video>` : ""}</div>`).join("")
       : `<p style="color:var(--muted);font-size:0.85rem;margin:0;">No notices published yet.</p>`;
   });
 </script></body></html>

@@ -173,7 +173,7 @@ html { scroll-behavior: smooth; }
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.ac-cert-id { left: 89%; top: 11.2%; width: 13.5%; font-size: clamp(0.62rem, 1.15vw, 0.95rem); }
+.ac-cert-id { left: 88.8%; top: 11.2%; width: 15.5%; font-size: clamp(0.5rem, 0.92vw, 0.78rem); letter-spacing: -0.02em; white-space: nowrap; overflow: visible; }
 .ac-cert-name { left: 50%; top: 43.2%; width: 42%; font-family: Georgia, serif; font-size: clamp(1rem, 2.3vw, 1.95rem); color: #0a1931; }
 .ac-cert-exname { left: 23.3%; top: 69.8%; width: 20%; font-size: clamp(0.62rem, 1.15vw, 0.95rem); }
 .ac-cert-excode { left: 44.5%; top: 69.8%; width: 9.5%; font-size: clamp(0.62rem, 1.15vw, 0.95rem); }

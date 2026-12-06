@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Control Center — Anowar Creation</title>
+  <title>Super Admin Control Center — Anowar Creation</title>
   <link rel="stylesheet" href="../assets/exam/portal-v19.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -13,7 +13,7 @@
       <div class="brand">
         <img src="../assets/exam/anowar-creation-logo.png" onerror="this.onerror=null;this.src='../assets/exam/anowar-creation-logo.svg';" alt="Logo" class="brand-logo" />
         <div>
-          <div style="font-size:1.05rem;">Anowar Creation Admin</div>
+          <div style="font-size:1.05rem;">Anowar Creation Super Admin</div>
           <span class="badge" id="db-mode-badge">Locked</span>
         </div>
       </div>
@@ -22,12 +22,13 @@
           <button class="menu-link active" type="button" onclick="window.switchAdminTab('tab-proctor')">Live Camera</button>
           <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-students')">Students</button>
           <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-exams')">Subjects &amp; Sets</button>
-          <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-questions')">Questions &amp; File</button>
+          <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-questions')">Questions</button>
           <button class="menu-link special-pill" type="button" onclick="window.switchAdminTab('tab-special')">Special Exams</button>
-          <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-notices')">Photo/Video Notice</button>
+          <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-notices')">Notice &amp; Ticker</button>
           <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-certificates')">Certificates</button>
           <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-attempts')">Results</button>
-          <button class="menu-link" type="button" id="sync-db-btn">Refresh</button>
+          <button class="menu-link" type="button" onclick="window.switchAdminTab('tab-power')">Power Tools</button>
+          <button class="menu-link" type="button" id="sync-db-btn">Sync</button>
         </span>
         <a class="menu-link" href="../exam/portal.html">Student Portal</a>
         <button class="menu-link" type="button" onclick="toggleAcTheme()">Theme</button>
@@ -38,7 +39,7 @@
     <section id="admin-login-box" class="admin-lock-screen">
       <span class="badge">Protected Admin Gateway</span>
       <h2 style="margin:10px 0 6px;">Admin Sign In</h2>
-      <p style="font-size:0.86rem;color:var(--muted);margin:0 0 16px;">Enter your authorized Admin Email and Password to unlock the control center.</p>
+      <p style="font-size:0.86rem;color:var(--muted);margin:0 0 16px;">Enter your authorized Admin Email and Password.</p>
       <form id="admin-login-form" style="display:flex;flex-direction:column;gap:12px;">
         <div class="field"><label>Admin Email</label><input type="email" name="email" required /></div>
         <div class="field"><label>Admin Password</label><input type="password" name="password" required /></div>
@@ -61,13 +62,14 @@
       <div class="admin-shell">
         <aside class="sidebar">
           <button class="side-btn active" data-tab="tab-proctor">1. Live Camera &amp; Warnings</button>
-          <button class="side-btn" data-tab="tab-students">2. All Students &amp; Profiles</button>
-          <button class="side-btn" data-tab="tab-exams">3. Subjects &amp; Sets (Edit/Del)</button>
-          <button class="side-btn" data-tab="tab-questions">4. Questions (Edit/Del + File)</button>
+          <button class="side-btn" data-tab="tab-students">2. Students &amp; Photo Manager</button>
+          <button class="side-btn" data-tab="tab-exams">3. Subjects &amp; Sets (Edit/Clone)</button>
+          <button class="side-btn" data-tab="tab-questions">4. Questions (Edit/Bulk/Del)</button>
           <button class="side-btn" data-tab="tab-special">5. Special Exams (Edit/Del)</button>
-          <button class="side-btn" data-tab="tab-notices">6. Notice Board (Edit/Del)</button>
+          <button class="side-btn" data-tab="tab-notices">6. Notice Board &amp; Running Text</button>
           <button class="side-btn" data-tab="tab-certificates">7. Certificate Studio (Navy &amp; Gold)</button>
           <button class="side-btn" data-tab="tab-attempts">8. Results &amp; Erase History</button>
+          <button class="side-btn" data-tab="tab-power">9. Super Power Tools &amp; Backup</button>
         </aside>
 
         <main>
@@ -76,7 +78,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
               <div>
                 <h2 style="margin:0;">Live Special Exam Camera Wall &amp; Warning Center</h2>
-                <p style="margin:4px 0 0;font-size:0.85rem;color:var(--muted);">Monitor active cameras, send real-time warnings, or terminate exams.</p>
+                <p style="margin:4px 0 0;font-size:0.85rem;color:var(--muted);">Real-time camera feed monitoring, warning alerts &amp; instant exam termination.</p>
               </div>
               <button class="btn btn-primary btn-sm" type="button" id="refresh-proctor-btn">Refresh Camera Wall</button>
             </div>
@@ -86,8 +88,11 @@
           <!-- 2. Students -->
           <section id="tab-students" class="panel-box tab-section hidden">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-              <h2 style="margin:0;">All Students &amp; Profile Manager</h2>
-              <button class="btn btn-primary btn-sm" type="button" id="open-add-student-btn">+ Add Student</button>
+              <h2 style="margin:0;">All Students &amp; Photo Profile Manager</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-mint btn-sm" type="button" id="export-students-csv-btn">Export CSV</button>
+                <button class="btn btn-primary btn-sm" type="button" id="open-add-student-btn">+ Add Student</button>
+              </div>
             </div>
             <div class="form-grid" style="margin-top:12px;">
               <div class="field"><input type="text" id="student-search-input" placeholder="Search Student ID, Name, Phone..." /></div>
@@ -101,13 +106,13 @@
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Photo</th><th>Student ID</th><th>Full Name</th><th>DOB</th><th>Phone</th><th>Attempts</th><th>Status</th><th>Action</th></tr></thead>
+                <thead><tr><th>Photo</th><th>Student ID</th><th>Full Name</th><th>DOB</th><th>Phone</th><th>Attempts</th><th>Status</th><th>Edit / Photo</th></tr></thead>
                 <tbody id="students-tbody"></tbody>
               </table>
             </div>
           </section>
 
-          <!-- 3. Subjects & Sets (Full Create, Edit & Delete) -->
+          <!-- 3. Subjects & Sets -->
           <section id="tab-exams" class="panel-box tab-section hidden">
             <h2 id="exam-form-heading">Create / Edit Subject &amp; Exam Set</h2>
             <form id="form-exam-save" class="form-grid">
@@ -128,13 +133,13 @@
             </form>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Subject / Set</th><th>Title</th><th>Code</th><th>Time / Pass</th><th>Status</th><th>Edit / Delete</th></tr></thead>
+                <thead><tr><th>Subject / Set</th><th>Title</th><th>Code</th><th>Time / Pass</th><th>Status</th><th>Actions (Edit / Clone / Del)</th></tr></thead>
                 <tbody id="exams-tbody"></tbody>
               </table>
             </div>
           </section>
 
-          <!-- 4. Questions (Full Create, Edit & Delete + Filter by Exam + File Upload) -->
+          <!-- 4. Questions -->
           <section id="tab-questions" class="panel-box tab-section hidden">
             <h2 id="q-form-heading">Add / Edit Question</h2>
             <form id="form-question-save" class="form-grid">
@@ -165,16 +170,17 @@
             <div class="form-grid" style="margin-top:16px;">
               <div class="field"><label>Filter Questions by Subject / Set</label><select id="filter-q-exam"><option value="all">All Subjects &amp; Sets</option></select></div>
               <div class="field"><label>Search Question Text</label><input type="text" id="search-q-input" placeholder="Search question..." /></div>
+              <div class="field" style="justify-content:flex-end;"><button class="btn btn-danger btn-sm" type="button" id="bulk-del-q-btn">Delete Selected Questions</button></div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>#</th><th>Subject / Set</th><th>Question</th><th>Ans</th><th>Chapter</th><th>Edit / Delete</th></tr></thead>
+                <thead><tr><th><input type="checkbox" id="select-all-q" /></th><th>#</th><th>Subject / Set</th><th>Question</th><th>Ans</th><th>Edit / Delete</th></tr></thead>
                 <tbody id="questions-tbody"></tbody>
               </table>
             </div>
           </section>
 
-          <!-- 5. Special Exams (Create, Edit, Delete) -->
+          <!-- 5. Special Exams -->
           <section id="tab-special" class="panel-box tab-section hidden">
             <h2>Special Examination Manager (Create / Edit / Delete)</h2>
             <form id="form-special-create" class="form-grid">
@@ -197,18 +203,31 @@
             </div>
           </section>
 
-          <!-- 6. Notice Board (Create, Edit, Delete) -->
+          <!-- 6. Notice Board & Running Text -->
           <section id="tab-notices" class="panel-box tab-section hidden">
-            <h2>Notice Board — Upload Photo, Video &amp; Running Text</h2>
+            <h2>Running Ticker Text (Live Marquee Bar)</h2>
+            <form id="form-ticker-save" class="form-grid" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--border);">
+              <div class="field" style="grid-column:1/-1;">
+                <label>Custom Running Notice Text (Displayed at top of Student Portal)</label>
+                <input type="text" id="custom-ticker-input" placeholder="Enter live running text announcement..." />
+              </div>
+              <div class="field" style="flex-direction:row;gap:8px;">
+                <button class="btn btn-primary btn-sm" type="submit">Update Running Text</button>
+                <button class="btn btn-sm" type="button" id="reset-ticker-btn">Reset to Auto Notices</button>
+              </div>
+            </form>
+
+            <h2 id="notice-form-heading">Notice Board — Upload Photo, Video or Text Notice</h2>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:0;">Note: When uploading a Photo or Video, Title and Description are completely optional.</p>
             <form id="form-notice-save" class="form-grid">
               <input type="hidden" name="edit_not_id" id="edit-not-id" value="" />
-              <div class="field"><label>Notice Title</label><input type="text" name="title" required /></div>
-              <div class="field"><label>Category</label><select name="category"><option value="Exam Routine">Exam Routine</option><option value="Special Exam">Special Exam</option><option value="Result">Result</option><option value="Urgent">Urgent</option></select></div>
+              <div class="field"><label>Notice Title (Optional if Photo/Video added)</label><input type="text" name="title" id="not-title-input" /></div>
+              <div class="field"><label>Category</label><select name="category"><option value="Exam Routine">Exam Routine</option><option value="Special Exam">Special Exam</option><option value="Result">Result</option><option value="Photo Notice">Photo Notice</option><option value="Video Notice">Video Notice</option><option value="Urgent">Urgent</option></select></div>
               <div class="field"><label>Upload Photo</label><input type="file" id="notice-photo-file" accept="image/*" /></div>
               <div class="field"><label>Or Photo URL</label><input type="url" name="image_url" /></div>
               <div class="field"><label>Upload Video (MP4/WebM)</label><input type="file" id="notice-video-file" accept="video/*" /></div>
               <div class="field"><label>Or Video URL</label><input type="url" name="video_url" /></div>
-              <div class="field" style="grid-column:1/-1;"><label>Notice Description</label><textarea name="body" rows="2" required></textarea></div>
+              <div class="field" style="grid-column:1/-1;"><label>Notice Description (Optional if Photo/Video added)</label><textarea name="body" id="not-body-input" rows="2"></textarea></div>
               <div class="field" style="flex-direction:row;gap:8px;">
                 <button class="btn btn-primary" type="submit" id="not-save-btn">Publish Notice</button>
                 <button class="btn hidden" type="button" id="cancel-not-edit-btn">Cancel</button>
@@ -217,10 +236,13 @@
             <div id="admin-notices-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;margin-top:16px;"></div>
           </section>
 
-          <!-- 7. Certificate Studio (Exact Navy & Gold Theme with Student Photo, Auto-fill from Passed Attempts, Preview & JPG Download) -->
+          <!-- 7. Certificate Studio -->
           <section id="tab-certificates" class="panel-box tab-section hidden">
-            <h2>Certificate Issuance (Official Navy &amp; Gold Achievement Theme)</h2>
-            <form id="form-cert-issue" class="form-grid">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+              <h2 style="margin:0;">Certificate Studio (Official Navy &amp; Gold Theme)</h2>
+              <button class="btn btn-mint btn-sm" type="button" id="auto-issue-all-passed-btn">Auto-Issue All Passed Students</button>
+            </div>
+            <form id="form-cert-issue" class="form-grid" style="margin-top:12px;">
               <div class="field"><label>Certificate ID</label><input type="text" name="certificate_no" id="admin-cert-no-input" required /></div>
               <div class="field"><label>Student ID</label><input type="text" name="student_id" id="cert-stu-id-input" required /></div>
               <div class="field"><label>Student Name</label><input type="text" name="student_name" id="cert-stu-name-input" required /></div>
@@ -246,7 +268,10 @@
           <section id="tab-attempts" class="panel-box tab-section hidden">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
               <h2 style="margin:0;">Results &amp; Attempt History</h2>
-              <button class="btn btn-danger btn-sm" type="button" id="erase-selected-btn">Erase Selected</button>
+              <div style="display:flex;gap:8px;">
+                <button class="btn btn-mint btn-sm" type="button" id="export-results-csv-btn">Export Results CSV</button>
+                <button class="btn btn-danger btn-sm" type="button" id="erase-selected-btn">Erase Selected</button>
+              </div>
             </div>
             <div class="table-wrap">
               <table>
@@ -255,20 +280,59 @@
               </table>
             </div>
           </section>
+
+          <!-- 9. Super Power Tools & Backup -->
+          <section id="tab-power" class="panel-box tab-section hidden">
+            <h2>Super Admin Power Tools &amp; Backup Center</h2>
+            <div class="form-grid" style="margin-top:14px;">
+              <div style="padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);">
+                <h4 style="margin-top:0;">Full Portal Backup (JSON)</h4>
+                <p style="font-size:0.84rem;color:var(--muted);">Download all exams, questions, students, results, notices &amp; certificates in one file.</p>
+                <button class="btn btn-primary btn-sm" type="button" id="export-full-backup-btn">Download Full Backup</button>
+              </div>
+              <div style="padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);">
+                <h4 style="margin-top:0;">Restore / Import Backup</h4>
+                <input type="file" id="import-backup-file" accept=".json" style="margin-bottom:8px;width:100%;" />
+                <button class="btn btn-mint btn-sm" type="button" id="import-full-backup-btn">Restore Backup File</button>
+              </div>
+              <div style="padding:16px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);">
+                <h4 style="margin-top:0;">Clear Local Cache &amp; Speed Boost</h4>
+                <p style="font-size:0.84rem;color:var(--muted);">Clear stale browser cache and pull fresh data directly from Supabase.</p>
+                <button class="btn btn-danger btn-sm" type="button" id="clear-cache-sync-btn">Reset Cache &amp; Re-Sync</button>
+              </div>
+            </div>
+          </section>
         </main>
       </div>
     </div>
   </div>
 
-  <!-- Student Profile Modal -->
+  <!-- Student Profile Modal with Photo Add + Change + Reset -->
   <div id="student-profile-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="margin:0;" id="modal-student-title">Student Profile</h2>
+        <h2 style="margin:0;" id="modal-student-title">Student Profile &amp; Photo Manager</h2>
         <button class="btn btn-sm" type="button" id="close-student-modal">Close</button>
       </div>
       <form id="form-student-profile" class="form-grid" style="margin-top:14px;">
         <input type="hidden" name="is_new" value="false" />
+        <input type="hidden" name="photo_data" id="modal-stu-photo-data" value="" />
+
+        <div style="grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface-2);">
+          <img id="modal-stu-photo-preview" src="../assets/exam/anowar-creation-logo.svg" alt="Student Photo" style="width:86px;height:98px;border-radius:10px;object-fit:cover;border:2px solid var(--primary);background:#fff;" />
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <strong style="font-size:0.9rem;">Student Photo (Add / Change / Reset)</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                Add / Change Photo
+                <input type="file" id="modal-stu-photo-file" accept="image/*" style="display:none;" />
+              </label>
+              <button class="btn btn-danger btn-sm" type="button" id="reset-stu-photo-btn">Reset / Remove Photo</button>
+            </div>
+            <span style="font-size:0.78rem;color:var(--muted);">Automatically compressed for instant loading &amp; certificate printing.</span>
+          </div>
+        </div>
+
         <div class="field"><label>Student ID</label><input type="text" name="student_id" required /></div>
         <div class="field"><label>Full Name</label><input type="text" name="full_name" required /></div>
         <div class="field"><label>Date of Birth</label><input type="date" name="dob" required /></div>
@@ -276,16 +340,16 @@
         <div class="field"><label>Email</label><input type="email" name="email" /></div>
         <div class="field"><label>Status</label><select name="active"><option value="true">Active</option><option value="false">Blocked</option></select></div>
         <div class="field" style="grid-column:1/-1;"><label>Address</label><input type="text" name="address" /></div>
-        <div class="field" style="grid-column:1/-1;display:flex;flex-direction:row;gap:10px;">
-          <button class="btn btn-primary" type="submit">Save Profile</button>
-          <button class="btn btn-danger" type="button" id="delete-student-btn">Delete</button>
+        <div class="field" style="grid-column:1/-1;display:flex;flex-direction:row;gap:10px;flex-wrap:wrap;">
+          <button class="btn btn-primary" type="submit">Save Student &amp; Photo</button>
+          <button class="btn btn-danger" type="button" id="delete-student-btn">Delete Student</button>
         </div>
       </form>
     </div>
   </div>
 
   <script src="../assets/exam/config-v16.js"></script>
-  <script src="../assets/exam/cert-renderer-v19.js"></script>
-  <script src="../assets/exam/admin-dashboard-v21.js"></script>
+  <script src="../assets/exam/cert-renderer-v22.js"></script>
+  <script src="../assets/exam/admin-dashboard-v22.js"></script>
 </body>
 </html>

@@ -111,3 +111,6 @@ GRANT SELECT, DELETE ON TABLE public.ac_exam_attempts TO service_role;
 GRANT SELECT, DELETE ON TABLE public.ac_exam_certificates TO service_role;
 
 ALTER TABLE public.ac_student_registry ADD COLUMN IF NOT EXISTS photo_data text;
+
+ALTER TABLE public.ac_notices ALTER COLUMN title DROP NOT NULL;
+ALTER TABLE public.ac_notices ALTER COLUMN body DROP NOT NULL;
