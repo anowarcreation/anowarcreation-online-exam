@@ -30,6 +30,7 @@
   </section>
 </div>
 <script src="../assets/exam/config-v16.js"></script>
+<script src="../assets/exam/cert-renderer-v19.js"></script>
 <script>
   async function checkCert(certNo) {
     const sb = window.getAcSupabase ? window.getAcSupabase() : null, area = document.getElementById("cert-area");
@@ -40,8 +41,18 @@
     if (!cert) { area.innerHTML = `<p style="color:var(--danger);font-weight:700;">Certificate not found or invalid.</p>`; return; }
     const stu = (st.students || []).find((s) => String(s.student_id).toLowerCase() === String(cert.student_id).toLowerCase());
     const photo = stu?.photo_data || cert.photo_data || "../assets/exam/anowar-creation-logo.svg";
-    const qr = window.buildCertQrUrl(cert.certificate_no);
-    area.innerHTML = `<div class="cert-frame"><div class="cert-top"><strong>ANOWAR CREATION ACADEMY</strong><span class="badge">VERIFIED</span></div><div class="cert-main"><img src="${photo}" alt="Student Photo" class="cert-student-photo" /><div><h3 style="margin:0 0 6px;">${cert.student_name}</h3><p style="margin:0 0 4px;">Student ID: <code>${cert.student_id}</code></p><p style="margin:0 0 4px;">Course / Subject: <strong>${cert.subject}</strong> • Grade: <strong>${cert.grade || "Pass"}</strong></p><p style="margin:0;font-size:0.84rem;color:var(--muted);">Certificate No: <code>${cert.certificate_no}</code></p></div><div class="qr-card"><img src="${qr}" alt="QR" /><span style="font-size:0.7rem;font-weight:700;display:block;margin-top:4px;">QR Verify</span></div></div><button class="btn btn-primary no-print" type="button" style="margin-top:14px;" onclick="window.print()">Print / Download Certificate</button></div>`;
+    area.innerHTML = window.renderAcCertificateCard({
+      certificate_no: cert.certificate_no,
+      student_id: cert.student_id,
+      student_name: cert.student_name,
+      exam_name: cert.subject,
+      exam_code: cert.exam_code || "AC-2026",
+      score_text: cert.score_text || cert.grade || "Pass",
+      percentage_text: cert.grade || "Pass",
+      result_text: "PASSED",
+      issue_date: String(cert.created_at || new Date().toISOString()).slice(0, 10),
+      photo_url: photo
+    });
   }
   document.getElementById("cert-form").addEventListener("submit", (e) => { e.preventDefault(); checkCert(String(new FormData(e.target).get("certificate_no")).trim()); });
   const qc = new URLSearchParams(window.location.search).get("cert");

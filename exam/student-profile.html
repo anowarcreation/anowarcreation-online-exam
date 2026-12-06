@@ -91,6 +91,7 @@
   </div>
 </div>
 <script src="../assets/exam/config-v16.js"></script>
+<script src="../assets/exam/cert-renderer-v19.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", () => {
     const sb = window.getAcSupabase ? window.getAcSupabase() : null;
@@ -171,8 +172,23 @@
         : `<tr><td colspan="6" style="color:var(--muted);">No exam attempts found yet.</td></tr>`;
 
       window.viewCertificateModal = (certNo, subj, gradeText) => {
-        const qr = window.buildCertQrUrl(certNo);
-        document.getElementById("sp-cert-frame-box").innerHTML = `<div class="cert-frame"><div class="cert-top"><strong>ANOWAR CREATION ACADEMY</strong><span class="badge">VERIFIED CERTIFICATE</span></div><div class="cert-main"><img src="${photoSrc}" alt="Photo" class="cert-student-photo" /><div><h3 style="margin:0 0 6px;">${studentObj.full_name}</h3><p style="margin:0 0 4px;">Student ID: <code>${studentObj.student_id}</code> • DOB: <strong>${studentObj.dob}</strong></p><p style="margin:0 0 4px;">Subject: <strong>${subj}</strong> • Score: <strong>${gradeText}</strong></p><p style="margin:0;font-size:0.84rem;color:var(--muted);">Certificate No: <code>${certNo}</code></p></div><div class="qr-card"><img src="${qr}" alt="QR" /><span style="font-size:0.7rem;font-weight:700;display:block;margin-top:4px;">Scan to Verify</span></div></div></div>`;
+        const matchedAtt = attemptsList.find((a) => String(a.subject || "").toLowerCase() === String(subj).toLowerCase()) || attemptsList[0] || {};
+        const matchedEx = examsList.find((x) => String(x.id) === String(matchedAtt.exam_id)) || {};
+        const scNum = Number(matchedAtt.score_num || 0);
+        const totNum = Number(matchedAtt.total_num || 1);
+        const pctStr = matchedAtt.total_num ? (Math.round((scNum / Math.max(1, totNum)) * 100) + "%") : gradeText;
+        document.getElementById("sp-cert-frame-box").innerHTML = window.renderAcCertificateCard({
+          certificate_no: certNo,
+          student_id: studentObj.student_id,
+          student_name: studentObj.full_name,
+          exam_name: subj,
+          exam_code: matchedEx.exam_code || "AC-2026",
+          score_text: gradeText,
+          percentage_text: pctStr,
+          result_text: "PASSED",
+          issue_date: String(matchedAtt.created_at || new Date().toISOString()).slice(0, 10),
+          photo_url: photoSrc
+        });
         const cv = document.getElementById("sp-cert-viewer");
         cv.classList.remove("hidden");
         cv.scrollIntoView({ behavior: "smooth", block: "nearest" });
